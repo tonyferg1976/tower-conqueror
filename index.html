@@ -151,6 +151,11 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 .mhead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 12px;background:var(--stone)}
 .mhead h3{margin:0}
 .grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.mpanel.narrow{width:min(480px,100%)}
+.tog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;padding:14px 16px;margin-bottom:10px;background:#0f2224;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.tog input{width:24px;height:24px;accent-color:var(--gold);grid-row:span 2;margin:0}.tog small{color:var(--mute);font-size:14px}
+.vol{display:grid;gap:8px;padding:14px 16px;margin-bottom:12px;background:#0f2224;border:1px solid var(--line);border-radius:12px}.vol input{width:100%;accent-color:var(--gold);min-height:32px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--deep);border:1px solid var(--gold);padding:12px 18px;border-radius:12px;max-width:min(520px,92vw);box-shadow:0 10px 30px #000a}
 #toast[hidden]{display:none}
 @media(max-width:700px){.title,.scene{grid-template-columns:1fr}.tart svg{max-height:44vh;margin:auto}.shophead{grid-template-columns:110px minmax(0,1fr)}}
@@ -200,6 +205,8 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 <symbol id="c-mend" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></symbol>
 <symbol id="c-adren" viewBox="0 0 24 24"><path d="M13.5 1.5L4 14h7l-1.5 8.5L19 10h-7z" fill="currentColor"/></symbol>
 <symbol id="c-doubt" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 8l8 8M16 8l-8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="ic-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="ic-curse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 8l8 8M16 8l-8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -310,7 +317,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
 function loadSave(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
 function randomRelic(pref){const av=Object.keys(RELICS).filter(k=>!G.relics.includes(k));if(!av.length)return null;if(pref){const pl=av.filter(k=>['crown','gauntlet','hourglass'].includes(k));if(pl.length&&Math.random()<.45)return pick(pl)}return pick(av)}
-function gain(k){G.relics.push(k);if(k==='heart'){G.max+=10;G.hp+=10}}
+function gain(k){G.relics.push(k);sfx('relic');if(k==='heart'){G.max+=10;G.hp+=10}}
 function removeCard(c){G.deck=G.deck.filter(x=>x.u!==c.u)}
 const canUp=c=>!c.up&&CARDS[c.k].t!=='cur';
 function cardHTML(c,attrs){const d=CARDS[c.k],v=c.up?d.b:d.a;return `<button class="card ${d.t}${c.up?' up':''}" ${attrs||''}><span class="cn">${d.n}${c.up?'+':''}</span><span class="ci"><svg><use href="#c-${c.k}"/></svg></span><span class="ct">${TN[d.t]}${d.x?' · Exhaust':''}</span><span class="cd">${d.d(v)}</span></button>`}
@@ -318,14 +325,14 @@ function art(ic,col){col=col||'#f2c14e';return `<svg viewBox="0 0 240 170" class
 
 /* ---------- top bar ---------- */
 function renderBar(){const b=$('#bar');if(!G){b.hidden=true;return}b.hidden=false;const fl=G.pos?G.pos.f+1:0;
- b.innerHTML=`<span class="brand">Hollow Spire</span><span class="stat hp" title="Health"><svg><use href="#ic-heart"/></svg>${G.hp}/${G.max}</span><span class="stat gold" title="Gold"><svg><use href="#ic-coin"/></svg>${G.gold}</span><span class="stat">Floor ${fl}/15</span><span class="stat" title="Cards you may play each turn">${basePlays()} plays/turn</span>${G.hard?'<span class="stat" style="color:#ff8a6a">Brutal</span>':''}<button class="stat" data-act="deck">Deck ${G.deck.length}</button><span class="relics">${G.relics.map(k=>`<button class="relic" data-act="relic" data-v="${k}" title="${RELICS[k].n}: ${RELICS[k].d}" aria-label="${RELICS[k].n}" style="--c:${RELICS[k].c}"><svg><use href="#ic-gem"/></svg></button>`).join('')}</span>`}
+ b.innerHTML=`<span class="brand">Hollow Spire</span><span class="stat hp" title="Health"><svg><use href="#ic-heart"/></svg>${G.hp}/${G.max}</span><span class="stat gold" title="Gold"><svg><use href="#ic-coin"/></svg>${G.gold}</span><span class="stat">Floor ${fl}/15</span><span class="stat" title="Cards you may play each turn">${basePlays()} plays/turn</span>${G.hard?'<span class="stat" style="color:#ff8a6a">Brutal</span>':''}<button class="stat" data-act="deck">Deck ${G.deck.length}</button><button class="stat" data-act="audio" aria-label="Sound settings"><svg><use href="#ic-${AU.set.music||AU.set.sfx?'sound':'mute'}"/></svg>Sound</button><span class="relics">${G.relics.map(k=>`<button class="relic" data-act="relic" data-v="${k}" title="${RELICS[k].n}: ${RELICS[k].d}" aria-label="${RELICS[k].n}" style="--c:${RELICS[k].c}"><svg><use href="#ic-gem"/></svg></button>`).join('')}</span>`}
 
 /* ---------- title & help ---------- */
 const TITLE_ART=`<svg viewBox="0 0 400 520" role="img" aria-label="A dark tower under a moonlit sky"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081214"/><stop offset=".7" stop-color="#16393a"/><stop offset="1" stop-color="#2d5a52"/></linearGradient><linearGradient id="tw" x1="0" x2="1"><stop offset="0" stop-color="#0a1719"/><stop offset=".55" stop-color="#21413f"/><stop offset="1" stop-color="#0a1719"/></linearGradient></defs><rect width="400" height="520" rx="24" fill="url(#sky)"/><circle cx="310" cy="86" r="38" fill="#f1ead8"/><circle cx="326" cy="76" r="34" fill="#0b1719"/><g fill="#f1ead8"><circle cx="60" cy="60" r="1.6"/><circle cx="120" cy="110" r="1.2"/><circle cx="240" cy="40" r="1.4"/><circle cx="350" cy="170" r="1.2"/><circle cx="40" cy="190" r="1.4"/><circle cx="270" cy="140" r="1"/></g><path d="M0 440L80 380l70 50 90-60 90 50 70-30v130H0z" fill="#0f2426"/><path d="M140 472L156 122h88l16 350z" fill="url(#tw)"/><path d="M146 124L200 24l54 100z" fill="#11262a"/><path d="M200 24V6" stroke="#a7b8b3" stroke-width="2"/><path d="M200 6h24l-6 6 6 6h-24z" fill="#d9472f"/><g fill="#f2c14e"><rect x="190" y="150" width="20" height="30" rx="10"/><rect x="168" y="222" width="16" height="26" rx="8" opacity=".8"/><rect x="214" y="272" width="16" height="26" rx="8"/><rect x="184" y="336" width="18" height="28" rx="9" opacity=".7"/><rect x="214" y="400" width="16" height="26" rx="8" opacity=".9"/></g><path d="M118 478Q300 450 236 392 124 352 202 300 292 252 192 212 126 180 200 132" fill="none" stroke="#f2c14e" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M0 468Q200 448 400 468v52H0z" fill="#0a1719"/><circle cx="118" cy="466" r="6" fill="#f1ead8"/><g transform="rotate(-14 70 250)"><rect x="40" y="214" width="56" height="78" rx="6" fill="#efe6d2"/><rect x="40" y="214" width="56" height="16" rx="6" fill="#d9472f"/></g><g transform="rotate(12 340 300)"><rect x="312" y="262" width="56" height="78" rx="6" fill="#efe6d2"/><rect x="312" y="262" width="56" height="16" rx="6" fill="#2f8fc2"/></g><g transform="rotate(18 330 200)"><rect x="310" y="176" width="42" height="58" rx="5" fill="#efe6d2"/><rect x="310" y="176" width="42" height="12" rx="5" fill="#d9951f"/></g></svg>`;
 function title(){G=null;C=null;renderBar();const sv=loadSave();
- SCR.innerHTML=`<section class="title"><div class="tart">${TITLE_ART}</div><div><h1>Hollow Spire</h1><p>Nobody who climbs the Hollow Spire comes down the same, if they come down at all. Fifteen floors of stone and hunger stand between you and whatever rules the summit.</p><p>Chart your own route, shape a deck of steel and nerve, and claim the relics that turn a desperate climber into something the tower should fear.</p><div class="choices">${sv?`<button class="btn" data-act="cont">Continue climb</button>`:''}<button class="btn ${sv?'ghost':''}" data-act="pickdiff">New climb</button><button class="btn ghost" data-act="help">How to play</button></div></div></section>`}
+ SCR.innerHTML=`<section class="title"><div class="tart">${TITLE_ART}</div><div><h1>Hollow Spire</h1><p>Nobody who climbs the Hollow Spire comes down the same, if they come down at all. Fifteen floors of stone and hunger stand between you and whatever rules the summit.</p><p>Chart your own route, shape a deck of steel and nerve, and claim the relics that turn a desperate climber into something the tower should fear.</p><div class="choices">${sv?`<button class="btn" data-act="cont">Continue climb</button>`:''}<button class="btn ${sv?'ghost':''}" data-act="pickdiff">New climb</button><button class="btn ghost" data-act="help">How to play</button><button class="btn ghost" data-act="audio">Sound</button></div></div></section>`;music('ambient',0)}
 function pickDiff(){scene('Choose your trial','boss','The gate grinds open. How hard do you want the tower to fight back?',[{l:'Standard',s:'A fair, demanding climb',fn:()=>newRun(false)},{l:'Brutal',s:'Enemies have 20% more HP and hit 1 harder',fn:()=>newRun(true)},{l:'Back',fn:title}])}
-function help(){scene('How to play','myst',`<ul class="rules"><li><b>Climb.</b> On the tower map, choose a glowing room. Paths only lead upward, so plan a few floors ahead. The Spire Warden waits on floor 15.</li><li><b>Rooms.</b> Battles pay gold and a card. Elites hit hard but always drop a relic. Mysteries hold events and tests that can win relics. Campfires heal or upgrade a card. Shops sell cards, relics and card removal.</li><li><b>The play limit.</b> Each turn you draw 5 cards but may only play a few of them, shown as gold pips. You start at 3. Relics such as the Tempo Gauntlet and Crown of Haste raise it permanently; Focus and Adrenaline add plays for a single turn.</li><li><b>Cards.</b> Red attacks deal damage. Blue defense cards give Block, which absorbs damage until your next turn. Gold boosts build Strength, draw cards or cripple the enemy. Damage on cards updates live: green means boosted, red means reduced.</li><li><b>Targeting.</b> When you face several enemies, click one to target it. Cleave hits them all.</li><li><b>Intent.</b> The icon above each enemy shows exactly what it will do next turn.</li><li><b>Statuses.</b> Strength adds damage. Weak deals 25% less. Vulnerable takes 50% more. Poison deals damage each turn, then fades by 1. Thorns hurt attackers.</li><li><b>Keys.</b> 1–9 play cards, E ends your turn.</li></ul>`,[{l:'Back',fn:title}])}
+function help(){scene('How to play','myst',`<ul class="rules"><li><b>Climb.</b> On the tower map, choose a glowing room. Paths only lead upward, so plan a few floors ahead. The Spire Warden waits on floor 15.</li><li><b>Rooms.</b> Battles pay gold and a card. Elites hit hard but always drop a relic. Mysteries hold events and tests that can win relics. Campfires heal or upgrade a card. Shops sell cards, relics and card removal.</li><li><b>The play limit.</b> Each turn you draw 5 cards but may only play a few of them, shown as gold pips. You start at 3. Relics such as the Tempo Gauntlet and Crown of Haste raise it permanently; Focus and Adrenaline add plays for a single turn.</li><li><b>Cards.</b> Red attacks deal damage. Blue defense cards give Block, which absorbs damage until your next turn. Gold boosts build Strength, draw cards or cripple the enemy. Damage on cards updates live: green means boosted, red means reduced.</li><li><b>Targeting.</b> When you face several enemies, click one to target it. Cleave hits them all.</li><li><b>Intent.</b> The icon above each enemy shows exactly what it will do next turn.</li><li><b>Statuses.</b> Strength adds damage. Weak deals 25% less. Vulnerable takes 50% more. Poison deals damage each turn, then fades by 1. Thorns hurt attackers.</li><li><b>Keys.</b> 1–9 play cards, E ends your turn, M toggles music.</li></ul>`,[{l:'Back',fn:title}])}
 
 /* ---------- map ---------- */
 function genMap(){const F=14,CO=7,M=[];for(let f=0;f<F;f++)M.push(Array(CO).fill(null));
@@ -340,7 +347,7 @@ const LBL={battle:'Battle',elite:'Elite',myst:'Mystery',rest:'Campfire',shop:'Sh
 const MW=700,MG=96,MT=150,MB=80,MH=MT+MB+14*MG;
 const mx=(f,c)=>f===14?350:110+c*80+((f*7+c*13)%5-2)*6,my=f=>MH-MB-f*MG;
 function reachable(){if(!G.pos)return G.map[0].filter(Boolean).map(n=>n.f+','+n.c);if(G.pos.f===13)return['14,3'];if(G.pos.f>=14)return[];return G.map[G.pos.f][G.pos.c].nx.map(c=>(G.pos.f+1)+','+c)}
-function showMap(){C=null;E=null;G.shop=null;save();renderBar();
+function showMap(){C=null;E=null;G.shop=null;save();renderBar();ambient();
  const re=reachable(),vis=G.visited,cur=G.pos?G.pos.f+','+G.pos.c:'';let ln='',nd='';
  const nodeSVG=(f,c,t,r)=>{const id=f+','+c,cls=id===cur?'cur':vis.includes(id)?'done':re.includes(id)?'go':'';const go=cls==='go';return `<g class="node t-${t} ${cls}" transform="translate(${mx(f,c)} ${my(f)})" ${go?`data-act="go" data-v="${id}" tabindex="0" role="button" aria-label="${LBL[t]} on floor ${f+1}"`:''}><circle r="${r}"/><use href="#ic-${t}" x="${-r*.58}" y="${-r*.58}" width="${r*1.16}" height="${r*1.16}"/></g>`};
  G.map.forEach((row,f)=>row.forEach(n=>{if(!n)return;const tg=f===13?[[14,3]]:n.nx.map(c=>[f+1,c]);tg.forEach(([f2,c2])=>{const v=vis.includes(f+','+n.c)&&vis.includes(f2+','+c2);ln+=`<line class="ln${v?' v':''}" x1="${mx(f,n.c)}" y1="${my(f)}" x2="${mx(f2,c2)}" y2="${my(f2)}"/>`});nd+=nodeSVG(f,n.c,n.t,26)}));
@@ -351,7 +358,7 @@ function showMap(){C=null;E=null;G.shop=null;save();renderBar();
  const fl=G.pos?G.pos.f+2:1;
  SCR.innerHTML=`<div class="maphead"><div><h2>The tower map</h2><p class="muted">${fl<=15?`Floor ${fl} of 15. Choose a glowing room.`:''}</p></div><p class="muted">${G.deck.length} cards · ${basePlays()} plays per turn · ${G.relics.length} relics</p></div><div class="mapwrap" id="mapwrap"><svg id="mapsvg" viewBox="0 0 ${MW} ${MH}" role="group" aria-label="Tower map">${bg}${ln}${nd}</svg></div><div class="legend">${Object.keys(LBL).map(k=>`<span><svg><use href="#ic-${k}"/></svg>${LBL[k]}</span>`).join('')}</div>`;
  requestAnimationFrame(()=>{const w=$('#mapwrap'),s=$('#mapsvg');if(!w||!s)return;const k=s.clientWidth/MW;w.scrollTop=my(Math.min(fl-1,14))*k-w.clientHeight*.6})}
-function go(f,c){G.pos={f,c};G.visited.push(f+','+c);const t=f===14?'boss':G.map[f][c].t;
+function go(f,c){sfx('step');G.pos={f,c};G.visited.push(f+','+c);const t=f===14?'boss':G.map[f][c].t;
  if(t==='battle')startCombat(encounter(),'battle');else if(t==='elite')startCombat([pick(['golem','knight','hag'])],'elite');else if(t==='boss')startCombat(['warden'],'boss');else if(t==='myst')mystery();else if(t==='rest')rest();else if(t==='shop')shop()}
 function encounter(){const f=G.pos?G.pos.f:0;
  const early=[['slime'],['goblin'],['archer'],['rat','rat']],late=[['slime'],['goblin'],['archer'],['cultist'],['rat','rat','rat'],['goblin','archer'],['cultist','rat'],['slime','rat']];
@@ -365,28 +372,28 @@ function mkFoe(k,fl,n,i){const f=FOES[k],sc=(f.boss?1:1+fl*.06)*(n>1&&!f.sm?.8:1
  return {k,n:f.n,hp,max:hp,blk:0,str:0,weak:0,vuln:0,poison:has('lantern')*4,add:(f.boss?0:Math.floor(fl/3))+(G.hard?1:0),pat:f.p,i:(f.el||f.boss)?0:R(f.p.length),id:i}}
 function startCombat(keys,kind){const fl=G.pos?G.pos.f:0;
  C={kind,foes:keys.map((k,i)=>mkFoe(k,fl,keys.length,i)),tgt:0,draw:shuffle(G.deck.slice()),disc:[],hand:[],exh:[],plays:0,max:0,turn:0,played:0,busy:false,fx:[],sh:new Set(),log:[],fresh:[]};
- P={blk:0,str:0,weak:0,vuln:0,thorns:0};setE();
+ P={blk:0,str:0,weak:0,vuln:0,thorns:0};setE();music(kind==='boss'?'boss':kind==='elite'?'elite':'battle');
  if(has('whetstone'))P.str+=1;if(has('brooch'))P.thorns+=3;
  const names=C.foes.map(f=>f.n);log(names.length>1?`${names.length} enemies close in: ${names.join(', ')}.`:`${names[0]} bars your way.`);startTurn()}
 function startTurn(){C.turn++;P.blk=0;if(C.turn===1&&has('ironring'))P.blk=8;C.max=basePlays()+(C.turn===1&&has('hourglass')?2:0);C.plays=C.max;C.played=0;draw(5+has('satchel'));C.busy=false;renderBattle()}
 function draw(n){for(let i=0;i<n;i++){if(!C.draw.length){if(!C.disc.length)return;C.draw=shuffle(C.disc);C.disc=[]}if(C.hand.length>=10)return;C.hand.push(C.draw.pop())}}
-function dealTo(f,base,all){let d=Math.max(0,base+P.str);if(P.weak)d=Math.floor(d*.75);if(f.vuln)d=Math.floor(d*1.5);const b=Math.min(f.blk,d);f.blk-=b;d-=b;f.hp=Math.max(0,f.hp-d);C.fx.push({w:f.id,t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add(f.id)}
+function dealTo(f,base,all){let d=Math.max(0,base+P.str);if(P.weak)d=Math.floor(d*.75);if(f.vuln)d=Math.floor(d*1.5);const b=Math.min(f.blk,d);f.blk-=b;d-=b;f.hp=Math.max(0,f.hp-d);C.fx.push({w:f.id,t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add(f.id);sfx(d?'hit':'block')}
 function hit(v){if(E&&E.hp>0)dealTo(E,v)}
 function hitAll(v){alive().forEach(f=>dealTo(f,v))}
-function block(v){P.blk+=v;C.fx.push({w:'h',t:'+'+v+' Block',c:'blk'})}
-function heal(v){const h=Math.min(v,G.max-G.hp);G.hp+=h;if(C)C.fx.push({w:'h',t:'+'+h+' HP',c:'heal'})}
-function loseHp(v){G.hp=Math.max(0,G.hp-v);C.fx.push({w:'h',t:'-'+v,c:'dmg'});C.sh.add('h');feather()}
+function block(v){P.blk+=v;sfx('block');C.fx.push({w:'h',t:'+'+v+' Block',c:'blk'})}
+function heal(v){const h=Math.min(v,G.max-G.hp);G.hp+=h;sfx('heal');if(C)C.fx.push({w:'h',t:'+'+h+' HP',c:'heal'})}
+function loseHp(v){sfx('hurt');G.hp=Math.max(0,G.hp-v);C.fx.push({w:'h',t:'-'+v,c:'dmg'});C.sh.add('h');feather()}
 function feather(){if(G.hp<=0&&has('feather')&&!G.feather){G.feather=true;G.hp=Math.round(G.max*.4);toast('The Phoenix Feather blazes and you rise again!')}}
 function eDmg(f,v){let d=Math.max(0,v+f.add+f.str);if(f.weak)d=Math.floor(d*.75);if(P.vuln)d=Math.floor(d*1.5);return d}
-function hurt(d){const b=Math.min(P.blk,d);P.blk-=b;d-=b;G.hp=Math.max(0,G.hp-d);C.fx.push({w:'h',t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add('h');feather()}
+function hurt(d){const b=Math.min(P.blk,d);P.blk-=b;d-=b;G.hp=Math.max(0,G.hp-d);C.fx.push({w:'h',t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add('h');sfx(d?'hurt':'block');feather()}
 function playCard(i){if(!C||C.busy)return;const c=C.hand[i];if(!c)return;const d=CARDS[c.k];if(d.t==='cur'||C.plays<=0)return;
- C.plays--;C.played++;C.hand.splice(i,1);d.f(c.up?d.b:d.a);(d.x?C.exh:C.disc).push(c);log(`You play ${d.n}${c.up?'+':''}.`);
+ C.plays--;C.played++;C.hand.splice(i,1);sfx('card');d.f(c.up?d.b:d.a);(d.x?C.exh:C.disc).push(c);log(`You play ${d.n}${c.up?'+':''}.`);
  C.foes.forEach(f=>{if(f.hp<=0&&!f.slain){f.slain=1;log(`${f.n} falls.`)}});setE();
  if(!alive().length)return winCombat();if(G.hp<=0){renderBattle();return lose()}renderBattle()}
 function endTurn(){if(!C||C.busy)return;C.busy=true;C.disc.push(...C.hand);C.hand=[];renderBattle();
  setTimeout(()=>{if(!C)return;const acts=[];
   for(const f of C.foes){if(f.hp<=0)continue;f.blk=0;
-   if(f.poison>0){f.hp=Math.max(0,f.hp-f.poison);C.fx.push({w:f.id,t:'-'+f.poison+' poison',c:'psn'});f.poison--;if(f.hp<=0){f.slain=1;acts.push(`${f.n} succumbs to poison.`);continue}}
+   if(f.poison>0){f.hp=Math.max(0,f.hp-f.poison);C.fx.push({w:f.id,t:'-'+f.poison+' poison',c:'psn'});sfx('poison');f.poison--;if(f.hp<=0){f.slain=1;acts.push(`${f.n} succumbs to poison.`);continue}}
    acts.push(enemyAct(f));if(G.hp<=0)break}
   C.log.push(acts.filter(Boolean).join(' '));setE();
   if(!alive().length)return winCombat();
@@ -421,16 +428,16 @@ function renderBattle(){if(!C)return;renderBar();
  <p class="log">${C.log[C.log.length-1]||''}</p></section>`;
  C.fx.splice(0).forEach((f,i)=>{const el=document.getElementById(f.w==='h'?'heroSprite':'foe'+f.w);if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='float '+f.c;d.textContent=f.t;d.style.left=(r.left+r.width/2+(i%3-1)*30)+'px';d.style.top=(r.top+r.height*.25+(i%4)*10)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)});
  C.sh.forEach(w=>{const el=document.getElementById(w==='h'?'heroSprite':'foe'+w);if(el)el.classList.add('hit')});C.sh.clear()}
-function winCombat(){C.busy=true;renderBattle();G.kills+=C.foes.length;const kind=C.kind,n=C.foes.length;
- setTimeout(()=>{C=null;E=null;if(kind==='boss')return victory();
+function winCombat(){C.busy=true;sfx('win');renderBattle();G.kills+=C.foes.length;const kind=C.kind,n=C.foes.length;
+ setTimeout(()=>{C=null;E=null;if(kind==='boss')return victory();ambient();
   const gold=(kind==='elite'?28+R(11):10+R(8)+n*4)+has('coin')*12;G.gold+=gold;const lines=[`+${gold} gold`];
   if(has('herb')){const h=Math.min(6,G.max-G.hp);G.hp+=h;if(h)lines.push(`Healing Herb restores ${h} HP`)}
   if(kind==='elite'){const r=randomRelic(true);if(r){gain(r);lines.push(`Relic claimed: <b>${RELICS[r].n}</b> — ${RELICS[r].d}`)}else{G.gold+=50;lines.push('+50 bonus gold')}}
   rewardScreen('Victory',lines)},750)}
 function offer(n){const late=G.pos&&G.pos.f>=8;return shuffle(POOL.slice()).slice(0,n).map(k=>mk(k,late&&Math.random()<.25))}
 function rewardScreen(head,lines){REW=offer(3);renderBar();SCR.innerHTML=`<section class="panel center"><h2>${head}</h2>${lines.length?`<ul class="spoils">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}<h3>Take a card, or keep your deck lean</h3><div class="row">${REW.map((c,i)=>cardHTML(c,`data-act="rew" data-v="${i}"`)).join('')}</div><button class="btn ghost" data-act="tomap">Skip</button></section>`}
-function endScreen(h,p){const s=`${G.kills} foes slain · ${G.relics.length} relics · ${G.deck.length} cards${G.hard?' · Brutal':''}`;clearSave();G=null;C=null;E=null;renderBar();SCR.innerHTML=`<section class="title"><div class="tart">${TITLE_ART}</div><div><h1>${h}</h1><p>${p}</p><p class="muted">${s}</p><div class="choices"><button class="btn" data-act="pickdiff">Climb again</button><button class="btn ghost" data-act="title">Title screen</button></div></div></section>`}
-function lose(){if(!G||G.dead)return;G.dead=1;if(C)C.busy=true;const fl=G.pos?G.pos.f+1:1;clearSave();setTimeout(()=>endScreen('You have fallen',`Your climb ends on floor ${fl}. The tower keeps what it takes, and in time it will wear your face on one of its stairs.`),700)}
+function endScreen(h,p){const s=`${G.kills} foes slain · ${G.relics.length} relics · ${G.deck.length} cards${G.hard?' · Brutal':''}`;clearSave();G=null;C=null;E=null;renderBar();music('ambient',0);SCR.innerHTML=`<section class="title"><div class="tart">${TITLE_ART}</div><div><h1>${h}</h1><p>${p}</p><p class="muted">${s}</p><div class="choices"><button class="btn" data-act="pickdiff">Climb again</button><button class="btn ghost" data-act="title">Title screen</button></div></div></section>`}
+function lose(){if(!G||G.dead)return;G.dead=1;sfx('lose');music('');if(C)C.busy=true;const fl=G.pos?G.pos.f+1:1;clearSave();setTimeout(()=>endScreen('You have fallen',`Your climb ends on floor ${fl}. The tower keeps what it takes, and in time it will wear your face on one of its stairs.`),700)}
 function victory(){endScreen('The spire is yours','The Warden’s eye goes dark and the crown clatters across the stone. For the first time in an age, the summit of the Hollow Spire is silent, and you are the only one left standing in it.')}
 
 /* ---------- scenes ---------- */
@@ -489,11 +496,72 @@ function openList(title,cards,onPick){const list=cards.slice().sort((a,b)=>ORD.i
 const openPicker=(t,filter,onPick)=>openList(t,G.deck.filter(filter),onPick);
 function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
 
+/* ---------- audio: everything is synthesised live with Web Audio ---------- */
+const AU={ctx:null,track:null,want:'',key:0,set:{music:true,sfx:true,vol:.6}};
+try{Object.assign(AU.set,JSON.parse(localStorage.getItem('hollow-spire-audio')||'{}'))}catch(e){}
+const mtof=m=>440*2**((m-69)/12);
+function auInit(){if(AU.ctx){if(AU.ctx.state==='suspended'&&!document.hidden)AU.ctx.resume();return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let c;try{c=AU.ctx=new AC()}catch(e){return}
+ AU.master=c.createGain();AU.master.connect(c.destination);AU.mus=c.createGain();AU.sfx=c.createGain();AU.mus.connect(AU.master);AU.sfx.connect(AU.master);
+ const len=c.sampleRate*2.6,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+ AU.rev=c.createConvolver();AU.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.45;AU.rev.connect(rg);rg.connect(AU.master);
+ const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;AU.noise=nb;
+ auApply();if(AU.want)music(AU.want,AU.key)}
+function auApply(){try{localStorage.setItem('hollow-spire-audio',JSON.stringify(AU.set))}catch(e){}if(!AU.ctx)return;const t=AU.ctx.currentTime;AU.master.gain.setTargetAtTime(AU.set.vol,t,.05);AU.mus.gain.setTargetAtTime(.55,t,.05);AU.sfx.gain.setTargetAtTime(AU.set.sfx?.8:0,t,.05)}
+function kick(d,t,v){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(d);o.start(t);o.stop(t+.35)}
+function nz(d,t,o){const c=AU.ctx,{type='highpass',f=1000,q=.7,v=.2,dec=.1,sweep=0}=o,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;fl.type=type;fl.frequency.setValueAtTime(f,t);if(sweep)fl.frequency.exponentialRampToValueAtTime(sweep,t+dec);fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);s.connect(fl);fl.connect(g);g.connect(d);s.start(t,Math.random()*.5);s.stop(t+dec+.05)}
+function tone(d,t,m,dur,o){const c=AU.ctx,{type='sine',v=.2,a=.01,r=.15,cut=0,det=0,glide=0}=o||{},os=c.createOscillator(),g=c.createGain(),h=Math.max(a,dur);os.type=type;os.frequency.setValueAtTime(mtof(m),t);if(glide)os.frequency.exponentialRampToValueAtTime(mtof(m+glide),t+h);os.detune.value=det;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+h);g.gain.exponentialRampToValueAtTime(.0005,t+h+r);let n=os;if(cut){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;os.connect(f);n=f}n.connect(g);g.connect(d);os.start(t);os.stop(t+h+r+.05)}
+const triad=maj=>maj?[0,4,7]:[0,3,7];
+function mkBat(o){return{bpm:o.bpm,div:4,rev:o.rev||.22,play(st,s,t){const bar=Math.floor(s/16)%4,i=s%16,r=o.roots[bar],q=o.q[bar],B=st.bus;
+ if(o.kick.includes(i))kick(B,t,.8);
+ if(i===4||i===12){nz(B,t,{f:1500,v:.24,dec:.15});tone(B,t,55,.04,{type:'triangle',v:.1,r:.05})}
+ if(i%2===0)nz(B,t,{f:8000,v:i%4?.04:.07,dec:.035});
+ if(i===14)nz(B,t,{f:7000,v:.055,dec:.2});
+ if(o.toms&&bar===3&&i>=12)tone(B,t,50-(i-12)*3,.13,{v:.28,glide:-7,r:.1});
+ const bp=o.bass[i];if(bp!=null)tone(B,t,r+bp,.11,{type:'sawtooth',v:.1,cut:700,r:.06});
+ if(o.stab.includes(i))triad(q).forEach(n=>tone(B,t,r+24+n,.14,{type:'sawtooth',v:.02,cut:1800,r:.1}));
+ if(o.pad&&i===0)triad(q).forEach(n=>tone(B,t,r+12+n,60/o.bpm*3.8,{type:'triangle',v:.035,a:.4,r:.8}));
+ if(bar>=2){const m=o.mel[(bar-2)*16+i];if(m)tone(B,t,m,o.ml||.16,{type:o.mt||'square',v:.032,cut:o.mc||2400,r:.12})}}}}
+const _=null;
+const TRACKS={
+ ambient:{bpm:66,div:2,rev:.75,prog:[[50,0],[46,1],[43,0],[45,1]],play(st,s,t){const[r,q]=this.prog[Math.floor(s/8)%4],k=st.key,bl=8*60/this.bpm/this.div,B=st.bus;
+  if(s%8===0){[...triad(q),12].forEach(i=>{tone(B,t,r+k+i+12,bl*.95,{type:'sawtooth',v:.02,a:1.4,r:1.6,cut:800,det:-7});tone(B,t,r+k+i+12,bl*.95,{type:'sawtooth',v:.02,a:1.4,r:1.6,cut:800,det:7})});tone(B,t,r+k-12,bl,{v:.13,a:.8,r:1.5})}
+  if(Math.random()<.3)tone(B,t,pick([62,65,67,69,72,74,77])+k+12,.4,{type:'triangle',v:.045,a:.004,r:1.6});
+  if(s%32===28&&Math.random()<.6)nz(B,t,{type:'bandpass',f:500,q:3,v:.04,dec:2.2,sweep:180})}},
+ battle:mkBat({bpm:124,roots:[38,38,34,36],q:[0,0,1,1],kick:[0,3,8,10],stab:[0,6,10],bass:[0,_,0,_,12,_,0,_,7,_,0,_,12,_,10,_],mel:[74,_,_,72,74,_,77,_,76,_,74,_,72,_,69,_,70,_,_,69,70,_,74,_,72,_,70,_,69,_,_,_]}),
+ elite:mkBat({bpm:134,toms:1,roots:[38,36,34,33],q:[0,1,1,1],kick:[0,4,8,12,14],stab:[0,3,6,10],bass:[0,0,_,0,12,_,0,0,_,0,7,_,0,_,12,0],mel:[74,_,77,_,76,_,74,_,72,_,_,_,69,_,_,_,70,_,74,_,72,_,70,_,69,_,68,_,69,_,_,_]}),
+ boss:mkBat({bpm:140,toms:1,pad:1,rev:.3,roots:[38,39,38,33],q:[0,1,0,1],kick:[0,2,8,10,11],stab:[0,8],bass:[0,0,12,0,0,0,12,0,0,0,12,0,0,1,12,0],mt:'sawtooth',mc:1100,ml:.4,mel:[62,_,_,_,63,_,_,_,62,_,61,_,62,_,_,_,57,_,_,_,58,_,_,_,61,_,_,_,62,_,_,_]})
+};
+function stopTrack(){const st=AU.track;if(!st)return;clearInterval(st.timer);const t=AU.ctx.currentTime;st.bus.gain.cancelScheduledValues(t);st.bus.gain.setTargetAtTime(0,t,.35);setTimeout(()=>{try{st.bus.disconnect()}catch(e){}},2600);AU.track=null}
+function startTrack(name,key){stopTrack();const c=AU.ctx,T=TRACKS[name],bus=c.createGain(),send=c.createGain();bus.gain.value=0;bus.gain.setTargetAtTime(1,c.currentTime,.5);bus.connect(AU.mus);send.gain.value=T.rev;bus.connect(send);send.connect(AU.rev);
+ const st=AU.track={name,key,bus,step:0,next:c.currentTime+.1};
+ st.timer=setInterval(()=>{if(c.state!=='running')return;if(st.next<c.currentTime-.1)st.next=c.currentTime+.05;while(st.next<c.currentTime+.15){T.play(st,st.step,st.next);st.next+=60/T.bpm/T.div;st.step++}},30)}
+function music(name,key){AU.want=name;AU.key=key||0;if(!AU.ctx)return;if(!AU.set.music||!name){stopTrack();return}if(AU.track&&AU.track.name===name&&AU.track.key===AU.key)return;startTrack(name,AU.key)}
+function ambient(){const z=zoneOf(G&&G.pos?Math.min(G.pos.f+1,14):0);music('ambient',[0,-2,3,-4][z])}
+const SFXT={};
+function sfx(n){if(!AU.ctx||!AU.set.sfx||AU.ctx.state!=='running')return;const now=AU.ctx.currentTime;if(SFXT[n]&&now-SFXT[n]<.05)return;SFXT[n]=now;const d=AU.sfx,t=now+.01;
+ if(n==='card')nz(d,t,{type:'bandpass',f:700,q:1.5,v:.12,dec:.14,sweep:3200});
+ else if(n==='hit'){nz(d,t,{type:'lowpass',f:1600,v:.35,dec:.13});tone(d,t,45,.08,{v:.35,glide:-12,r:.08})}
+ else if(n==='block'){tone(d,t,81,.05,{type:'triangle',v:.12,r:.3});tone(d,t,88,.05,{type:'triangle',v:.07,r:.25})}
+ else if(n==='hurt'){kick(d,t,.9);nz(d,t,{type:'lowpass',f:900,v:.3,dec:.2})}
+ else if(n==='heal')[72,76,79].forEach((m,i)=>tone(d,t+i*.07,m,.08,{type:'triangle',v:.09,r:.3}));
+ else if(n==='coin'){tone(d,t,88,.05,{type:'square',v:.045,r:.05});tone(d,t+.06,93,.08,{type:'square',v:.045,r:.2})}
+ else if(n==='relic')[79,83,86,91,95].forEach((m,i)=>tone(d,t+i*.06,m,.06,{type:'triangle',v:.07,r:.5}));
+ else if(n==='win')[62,66,69,74].forEach((m,i)=>tone(d,t+i*.12,m,i===3?.5:.1,{type:'sawtooth',v:.06,cut:2500,r:.3}));
+ else if(n==='lose')[57,53,50,45].forEach((m,i)=>tone(d,t+i*.3,m,.3,{type:'sawtooth',v:.07,cut:900,r:.6}));
+ else if(n==='step')nz(d,t,{type:'lowpass',f:500,v:.18,dec:.08});
+ else if(n==='poison')tone(d,t,60,.15,{v:.08,glide:-5,r:.1})}
+function audioPanel(){auInit();$('#modal').innerHTML=`<div class="mpanel narrow" role="dialog" aria-label="Sound settings"><div class="mhead"><h3>Sound</h3><button class="btn ghost" data-act="pkx">Done</button></div><label class="tog"><input type="checkbox" id="aMus" ${AU.set.music?'checked':''}><b>Music</b><small>Exploration theme by zone, plus battle, elite and boss themes</small></label><label class="tog"><input type="checkbox" id="aSfx" ${AU.set.sfx?'checked':''}><b>Sound effects</b><small>Card plays, hits, blocks, coins and relics</small></label><label class="vol"><b>Volume</b><input type="range" id="aVol" min="0" max="100" value="${Math.round(AU.set.vol*100)}"></label><p class="muted">Press M at any time to toggle the music.</p></div>`;$('#modal').hidden=false}
+function toggleMusic(){AU.set.music=!AU.set.music;auApply();music(AU.want,AU.key);renderBar();const m=$('#aMus');if(m)m.checked=AU.set.music;toast(AU.set.music?'Music on':'Music off')}
+document.addEventListener('pointerdown',auInit,true);document.addEventListener('keydown',auInit,true);
+document.addEventListener('visibilitychange',()=>{if(AU.ctx)document.hidden?AU.ctx.suspend():AU.ctx.resume()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='aMus'){AU.set.music=t.checked;auApply();music(AU.want,AU.key);renderBar()}else if(t.id==='aSfx'){AU.set.sfx=t.checked;auApply();renderBar();sfx('coin')}else if(t.id==='aVol'){AU.set.vol=t.value/100;auApply()}});
+
 /* ---------- actions ---------- */
 function newRun(hard){clearSave();G={hp:70,max:70,gold:99,deck:[],relics:[],pos:null,visited:[],uid:0,feather:false,kills:0,map:null,shop:null,hard:!!hard};
  for(let i=0;i<5;i++)G.deck.push(mk('strike'));for(let i=0;i<4;i++)G.deck.push(mk('guard'));G.deck.push(mk('rally'));G.map=genMap();showMap()}
 const ACT={
- pickdiff:pickDiff,title,help,
+ pickdiff:pickDiff,title,help,audio:audioPanel,
  cont:()=>{G=loadSave();G?showMap():title()},
  go:v=>{const[f,c]=v.split(',').map(Number);go(f,c)},
  play:v=>playCard(+v),end:endTurn,
@@ -507,14 +575,15 @@ const ACT={
  tip:v=>toast(v),
  pk:v=>{const c=PK.list[+v],f=PK.onPick;closeModal();if(c&&f)f(c)},
  pkx:closeModal,
- bc:v=>{const w=G.shop.cards[+v];if(w.sold||G.gold<w.p)return;G.gold-=w.p;w.sold=1;G.deck.push(w.c);renderShop()},
+ bc:v=>{const w=G.shop.cards[+v];if(w.sold||G.gold<w.p)return;G.gold-=w.p;w.sold=1;G.deck.push(w.c);sfx('coin');renderShop()},
  br:v=>{const w=G.shop.relics[+v];if(w.sold||G.gold<w.p)return;G.gold-=w.p;w.sold=1;gain(w.k);toast(`${RELICS[w.k].n}: ${RELICS[w.k].d}`);renderShop()},
- rm:()=>openPicker('Remove a card for 75 gold',()=>true,c=>{removeCard(c);G.gold-=75;G.shop.rm=1;renderShop()}),
+ rm:()=>openPicker('Remove a card for 75 gold',()=>true,c=>{removeCard(c);sfx('coin');G.gold-=75;G.shop.rm=1;renderShop()}),
  rune:v=>{if(!MEM)return;if(+v===MEM.seq[MEM.got]){MEM.got++;if(MEM.got===MEM.seq.length){MEM=null;testWin('The runes flare gold and a hidden drawer slides open.')}else memAsk()}else{MEM=null;testFail('The rune sears your palm.',7)}}
 };
 document.addEventListener('click',e=>{if(e.target.id==='modal'){closeModal();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b.dataset.v)});
 document.addEventListener('keydown',e=>{const open=!$('#modal').hidden;if(open&&e.key==='Escape')return closeModal();
  const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('[data-act]:not(button)')){e.preventDefault();const f=ACT[t.dataset.act];if(f)f(t.dataset.v);return}
+ if((e.key==='m'||e.key==='M')&&!(t.matches&&t.matches('input'))){toggleMusic();return}
  if(C&&!C.busy&&!open){if(/^[1-9]$/.test(e.key))playCard(+e.key-1);else if(e.key==='e'||e.key==='E')endTurn()}});
 title();
 }
