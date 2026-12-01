@@ -199,6 +199,30 @@ img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
 .node rect{rx:5px}
 .loading{text-align:center;padding:30vh 0;color:var(--mute);font-size:22px}
 @media(max-width:600px){.relic{width:34px;height:34px}.relic .pi{width:26px;height:26px}.relics{margin-left:0}.card .ci img{width:30px;height:30px}}
+/* hand-drawn pixel stage */
+.stage{position:relative;container-type:inline-size;overflow:hidden;border:3px solid var(--edge);border-radius:4px;box-shadow:0 5px 0 #0007;background:#081315}
+.stage.elite{box-shadow:0 0 0 3px #d9472f,0 5px 0 #0007}.stage.boss{box-shadow:0 0 0 3px #f2c14e,0 5px 0 #0007}
+.stage .bgz{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.unit{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:1}
+.unit.sel{z-index:3}.unit[data-act]{cursor:pointer}
+.unit .sprite{display:block;image-rendering:pixelated;max-width:none;position:relative}
+.unit .ush{position:absolute;bottom:-1.2cqw;height:2.6cqw;background:#0009;border-radius:50%}
+.unit.sel .sprite{filter:drop-shadow(2px 0 0 #f2c14e) drop-shadow(-2px 0 0 #f2c14e) drop-shadow(0 2px 0 #f2c14e) drop-shadow(0 -2px 0 #f2c14e)}
+.unit.dead{opacity:.25;filter:grayscale(1);pointer-events:none}
+.utop{display:grid;justify-items:center;gap:3px;margin-bottom:4px}
+.uinfo{position:absolute;top:calc(100% + 6px);display:grid;justify-items:center;gap:3px;width:max-content}
+.unit .nm{font-size:15px;line-height:1;text-shadow:2px 2px 0 #000,-1px -1px 0 #000;white-space:nowrap}
+.unit .bar{width:96px;height:16px}.unit .bar span{font-size:12px}.unit .bar em{width:24px;height:24px;font-size:12px;left:-14px}
+.unit .chips{min-height:0;gap:3px}.unit .chip{font-size:12px;padding:1px 6px}
+.unit .intent{min-height:0;padding:3px 8px;gap:4px;background:#0b1719e6}.unit .intent small{display:none}.unit .it{font-size:16px}
+.tgt{font-size:12px;font-weight:800;color:#1b1406;background:var(--gold);padding:1px 6px;border:2px solid var(--edge);border-radius:3px}
+.slain{font-size:12px;color:var(--mute)}
+.unit .tag{text-shadow:none;font-size:11px;padding:0 5px}
+.eart{position:relative;aspect-ratio:3/2;border:3px solid var(--edge);border-radius:4px;overflow:hidden}
+.eart .ebg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.eart .eico{position:absolute;left:50%;top:52%;width:30%;transform:translate(-50%,-50%);image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0008)}
+.tart img{image-rendering:pixelated;border:3px solid var(--edge);border-radius:4px}
+@media(max-width:620px){.unit .nm{display:none}.unit .sel .nm,.unit.sel .nm{display:block}.unit .bar{width:62px;height:14px}.unit .bar span{font-size:11px}.unit .bar em{width:20px;height:20px;font-size:11px;left:-10px}.unit .it{font-size:13px}.unit .it .pi{width:14px;height:14px}.unit .intent{padding:2px 5px}.unit .chip{font-size:11px;padding:0 4px}.tag{display:none}}
 </style>
 </head>
 <body>
@@ -359,7 +383,7 @@ function gain(k){G.relics.push(k);sfx('relic');if(k==='heart'){G.max+=10;G.hp+=1
 function removeCard(c){G.deck=G.deck.filter(x=>x.u!==c.u)}
 const canUp=c=>!c.up&&CARDS[c.k].t!=='cur';
 function cardHTML(c,attrs){const d=CARDS[c.k],v=c.up?d.b:d.a;return `<button class="card ${d.t}${c.up?' up':''}" ${attrs||''}><span class="cn">${d.n}${c.up?'+':''}</span><span class="ci"><img src="${PIX['c'+c.k]||''}" alt=""></span><span class="ct">${TN[d.t]}${d.x?' · Exhaust':''}</span><span class="cd"><span>${d.d(v)}</span></span></button>`}
-function art(ic){return `<img class="eart" src="${PIX['a'+ic]||''}" alt="">`}
+function art(ic){return `<div class="eart"><img class="ebg" src="${sceneURL(zoneOf(G&&G.pos?G.pos.f:0),120,80)}" alt=""><img class="eico" src="${PIX['i'+ic+'#ffd86a']||''}" alt=""></div>`}
 
 /* ---------- top bar ---------- */
 function renderBar(){const b=$('#bar');if(!G){b.hidden=true;return}b.hidden=false;const fl=G.pos?G.pos.f+1:0;
@@ -368,7 +392,7 @@ function renderBar(){const b=$('#bar');if(!G){b.hidden=true;return}b.hidden=fals
 /* ---------- title & help ---------- */
 const TITLE_ART=`<svg viewBox="0 0 400 520" role="img" aria-label="A dark tower under a moonlit sky"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081214"/><stop offset=".7" stop-color="#16393a"/><stop offset="1" stop-color="#2d5a52"/></linearGradient><linearGradient id="tw" x1="0" x2="1"><stop offset="0" stop-color="#0a1719"/><stop offset=".55" stop-color="#21413f"/><stop offset="1" stop-color="#0a1719"/></linearGradient></defs><rect width="400" height="520" rx="24" fill="url(#sky)"/><circle cx="310" cy="86" r="38" fill="#f1ead8"/><circle cx="326" cy="76" r="34" fill="#0b1719"/><g fill="#f1ead8"><circle cx="60" cy="60" r="1.6"/><circle cx="120" cy="110" r="1.2"/><circle cx="240" cy="40" r="1.4"/><circle cx="350" cy="170" r="1.2"/><circle cx="40" cy="190" r="1.4"/><circle cx="270" cy="140" r="1"/></g><path d="M0 440L80 380l70 50 90-60 90 50 70-30v130H0z" fill="#0f2426"/><path d="M140 472L156 122h88l16 350z" fill="url(#tw)"/><path d="M146 124L200 24l54 100z" fill="#11262a"/><path d="M200 24V6" stroke="#a7b8b3" stroke-width="2"/><path d="M200 6h24l-6 6 6 6h-24z" fill="#d9472f"/><g fill="#f2c14e"><rect x="190" y="150" width="20" height="30" rx="10"/><rect x="168" y="222" width="16" height="26" rx="8" opacity=".8"/><rect x="214" y="272" width="16" height="26" rx="8"/><rect x="184" y="336" width="18" height="28" rx="9" opacity=".7"/><rect x="214" y="400" width="16" height="26" rx="8" opacity=".9"/></g><path d="M118 478Q300 450 236 392 124 352 202 300 292 252 192 212 126 180 200 132" fill="none" stroke="#f2c14e" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M0 468Q200 448 400 468v52H0z" fill="#0a1719"/><circle cx="118" cy="466" r="6" fill="#f1ead8"/><g transform="rotate(-14 70 250)"><rect x="40" y="214" width="56" height="78" rx="6" fill="#efe6d2"/><rect x="40" y="214" width="56" height="16" rx="6" fill="#d9472f"/></g><g transform="rotate(12 340 300)"><rect x="312" y="262" width="56" height="78" rx="6" fill="#efe6d2"/><rect x="312" y="262" width="56" height="16" rx="6" fill="#2f8fc2"/></g><g transform="rotate(18 330 200)"><rect x="310" y="176" width="42" height="58" rx="5" fill="#efe6d2"/><rect x="310" y="176" width="42" height="12" rx="5" fill="#d9951f"/></g></svg>`;
 function title(){G=null;C=null;renderBar();const sv=loadSave();
- SCR.innerHTML=`<section class="title"><div class="tart"><img src="${PIX.title}" alt="A dark tower under a moonlit sky"></div><div><h1>Hollow Spire</h1><p>Nobody who climbs the Hollow Spire comes down the same, if they come down at all. Fifteen floors of stone and hunger stand between you and whatever rules the summit.</p><p>Chart your own route, shape a deck of steel and nerve, and claim the relics that turn a desperate climber into something the tower should fear.</p><div class="choices">${sv?`<button class="btn" data-act="cont">Continue climb</button>`:''}<button class="btn ${sv?'ghost':''}" data-act="pickdiff">New climb</button><button class="btn ghost" data-act="help">How to play</button><button class="btn ghost" data-act="audio">Sound</button></div></div></section>`;music('ambient',0)}
+ SCR.innerHTML=`<section class="title"><div class="tart"><img src="${titleURL()}" alt="A dark tower under a moonlit sky"></div><div><h1>Hollow Spire</h1><p>Nobody who climbs the Hollow Spire comes down the same, if they come down at all. Fifteen floors of stone and hunger stand between you and whatever rules the summit.</p><p>Chart your own route, shape a deck of steel and nerve, and claim the relics that turn a desperate climber into something the tower should fear.</p><div class="choices">${sv?`<button class="btn" data-act="cont">Continue climb</button>`:''}<button class="btn ${sv?'ghost':''}" data-act="pickdiff">New climb</button><button class="btn ghost" data-act="help">How to play</button><button class="btn ghost" data-act="audio">Sound</button></div></div></section>`;music('ambient',0)}
 function pickDiff(){scene('Choose your trial','boss','The gate grinds open. How hard do you want the tower to fight back?',[{l:'Standard',s:'A fair, demanding climb',fn:()=>newRun(false)},{l:'Brutal',s:'Enemies have 20% more HP and hit 1 harder',fn:()=>newRun(true)},{l:'Back',fn:title}])}
 function help(){scene('How to play','myst',`<ul class="rules"><li><b>Climb.</b> On the tower map, choose a glowing room. Paths only lead upward, so plan a few floors ahead. The Spire Warden waits on floor 15.</li><li><b>Rooms.</b> Battles pay gold and a card. Elites hit hard but always drop a relic. Mysteries hold events and tests that can win relics. Campfires heal or upgrade a card. Shops sell cards, relics and card removal.</li><li><b>The play limit.</b> Each turn you draw 5 cards but may only play a few of them, shown as gold pips. You start at 3. Relics such as the Tempo Gauntlet and Crown of Haste raise it permanently; Focus and Adrenaline add plays for a single turn.</li><li><b>Cards.</b> Red attacks deal damage. Blue defense cards give Block, which absorbs damage until your next turn. Gold boosts build Strength, draw cards or cripple the enemy. Damage on cards updates live: green means boosted, red means reduced.</li><li><b>Targeting.</b> When you face several enemies, click one to target it. Cleave hits them all.</li><li><b>Intent.</b> The icon above each enemy shows exactly what it will do next turn.</li><li><b>Statuses.</b> Strength adds damage. Weak deals 25% less. Vulnerable takes 50% more. Poison deals damage each turn, then fades by 1. Thorns hurt attackers.</li><li><b>Keys.</b> 1–9 play cards, E ends your turn, M toggles music.</li></ul>`,[{l:'Back',fn:title}])}
 
@@ -458,8 +482,11 @@ const bar=(h,m,b)=>`<div class="bar"><i style="width:${Math.max(0,h/m*100)}%"></
 function renderBattle(){if(!C)return;renderBar();
  const dis=c=>C.busy||C.plays<=0||CARDS[c.k].t==='cur',multi=alive().length>1;
  const pips=Array.from({length:Math.max(C.plays,C.max)},(_,i)=>`<i class="pip${i<C.plays?'':' off'}"></i>`).join('');
- const foes=C.foes.map((f,i)=>{const dead=f.hp<=0,sel=!dead&&multi&&i===C.tgt;return `<div class="foe${dead?' dead':''}${sel?' sel':''}" ${dead?'':`data-act="tgt" data-v="${i}" role="button" tabindex="0" aria-label="Target ${f.n}"`}><div class="tgt">${sel?'Target':''}</div><div class="intent">${dead?'':intentHTML(f)}</div><div class="spw"><img id="foe${i}" class="sprite" src="${PIX['s'+f.k]}" alt=""></div><div class="nm">${f.n}${C.kind!=='battle'?` <span class="tag">${C.kind==='elite'?'Elite':'Boss'}</span>`:''}</div>${dead?'<div class="muted">Slain</div>':bar(f.hp,f.max,f.blk)+`<div class="chips">${chips(f)}</div>`}</div>`}).join('');
- const Z=ZONES[zoneOf(G.pos?G.pos.f:0)];SCR.innerHTML=`<section><div class="arena ${C.kind}"><img class="bgz" src="${PIX['z'+zoneOf(G.pos?G.pos.f:0)]}" alt=""><div class="side" id="hero"><div class="tgt"></div><div class="intent" style="visibility:hidden"></div><div class="spw"><img id="heroSprite" class="sprite" src="${PIX.hero}" alt=""></div><div class="nm">The Climber</div>${bar(G.hp,G.max,P.blk)}<div class="chips">${chips(P)}</div></div><div class="foes">${foes}</div></div>
+ const zi=zoneOf(G.pos?G.pos.f:0),Z=ZONES[zi],wide=SCR.clientWidth>=620,SW=wide?300:180,SH=wide?150:190;C.wide=wide;
+ const n=C.foes.length,SL=wide?[[[.68,.74]],[[.56,.78],[.8,.66]],[[.5,.78],[.68,.64],[.86,.79]]][n-1]:[[[.7,.72]],[[.55,.78],[.82,.6]],[[.47,.78],[.67,.56],[.88,.78]]][n-1];
+ const unit=(id,k,x,y,cls,attrs,top,info)=>`<div class="unit ${cls}" style="left:${x*100}%;bottom:${(1-y)*100}%" ${attrs}><div class="utop">${top}</div><div class="ush" style="width:calc(${SPRITE_W[k]*.8} * 100cqw / ${SW})"></div><img id="${id}" class="sprite" src="${SPRITE[k]}" alt="" style="width:calc(${SPRITE_W[k]} * 100cqw / ${SW})"><div class="uinfo">${info}</div></div>`;
+ const foes=C.foes.map((f,i)=>{const dead=f.hp<=0,sel=!dead&&multi&&i===C.tgt;const[x,y]=SL[i];return unit('foe'+i,f.k,x,y,(dead?'dead':'')+(sel?' sel':''),dead?'':`data-act="tgt" data-v="${i}" role="button" tabindex="0" aria-label="Target ${f.n}"`,(sel?'<div class="tgt">Target</div>':'')+(dead?'':`<div class="intent">${intentHTML(f)}</div>`),`<div class="nm">${f.n}${C.kind!=='battle'?` <span class="tag">${C.kind==='elite'?'Elite':'Boss'}</span>`:''}</div>`+(dead?'<div class="slain">Slain</div>':bar(f.hp,f.max,f.blk)+`<div class="chips">${chips(f)}</div>`))}).join('');
+ SCR.innerHTML=`<section><div class="stage ${C.kind}" style="aspect-ratio:${SW}/${SH}"><img class="bgz" src="${sceneURL(zi,SW,SH)}" alt="">${unit('heroSprite','hero',wide?.18:.17,wide?.76:.74,'hero','id="hero"','',`<div class="nm">The Climber</div>${bar(G.hp,G.max,P.blk)}<div class="chips">${chips(P)}</div>`)}${foes}</div>
  <div class="tray"><div class="who"><b>${Z.n}</b> · Turn ${C.turn}${multi?' · click an enemy to target it':''}</div><div class="plays" title="Cards you can still play this turn"><span>Plays left</span>${pips}</div></div>
  <div class="hand">${C.hand.map((c,i)=>cardHTML(c,`data-act="play" data-v="${i}" ${dis(c)?'disabled':''}`).replace('<span class="cn">',`<span class="k">${i<9?i+1:''}</span><span class="cn">`)).join('')||'<p class="muted">Your hand is empty.</p>'}</div>
  <div class="bctl"><button class="pilebtn" data-act="pile" data-v="draw">Draw pile ${C.draw.length}</button><button class="btn${C.plays<=0&&!C.busy?' hot':''}" data-act="end" ${C.busy?'disabled':''}>${C.busy?'Enemy turn…':'End turn'}</button><button class="pilebtn" data-act="pile" data-v="disc">Discard ${C.disc.length}</button></div>
@@ -474,7 +501,7 @@ function winCombat(){C.busy=true;sfx('win');renderBattle();G.kills+=C.foes.lengt
   rewardScreen('Victory',lines)},750)}
 function offer(n){const late=G.pos&&G.pos.f>=8;return shuffle(POOL.slice()).slice(0,n).map(k=>mk(k,late&&Math.random()<.25))}
 function rewardScreen(head,lines){REW=offer(3);renderBar();SCR.innerHTML=`<section class="panel center"><h2>${head}</h2>${lines.length?`<ul class="spoils">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}<h3>Take a card, or keep your deck lean</h3><div class="row">${REW.map((c,i)=>cardHTML(c,`data-act="rew" data-v="${i}"`)).join('')}</div><button class="btn ghost" data-act="tomap">Skip</button></section>`}
-function endScreen(h,p){const s=`${G.kills} foes slain · ${G.relics.length} relics · ${G.deck.length} cards${G.hard?' · Brutal':''}`;clearSave();G=null;C=null;E=null;renderBar();music('ambient',0);SCR.innerHTML=`<section class="title"><div class="tart"><img src="${PIX.title}" alt="A dark tower under a moonlit sky"></div><div><h1>${h}</h1><p>${p}</p><p class="muted">${s}</p><div class="choices"><button class="btn" data-act="pickdiff">Climb again</button><button class="btn ghost" data-act="title">Title screen</button></div></div></section>`}
+function endScreen(h,p){const s=`${G.kills} foes slain · ${G.relics.length} relics · ${G.deck.length} cards${G.hard?' · Brutal':''}`;clearSave();G=null;C=null;E=null;renderBar();music('ambient',0);SCR.innerHTML=`<section class="title"><div class="tart"><img src="${titleURL()}" alt="A dark tower under a moonlit sky"></div><div><h1>${h}</h1><p>${p}</p><p class="muted">${s}</p><div class="choices"><button class="btn" data-act="pickdiff">Climb again</button><button class="btn ghost" data-act="title">Title screen</button></div></div></section>`}
 function lose(){if(!G||G.dead)return;G.dead=1;sfx('lose');music('');if(C)C.busy=true;const fl=G.pos?G.pos.f+1:1;clearSave();setTimeout(()=>endScreen('You have fallen',`Your climb ends on floor ${fl}. The tower keeps what it takes, and in time it will wear your face on one of its stairs.`),700)}
 function victory(){endScreen('The spire is yours','The Warden’s eye goes dark and the crown clatters across the stone. For the first time in an age, the summit of the Hollow Spire is silent, and you are the only one left standing in it.')}
 
@@ -613,7 +640,7 @@ const RELIC_ART={
 };
 const TYPEC={atk:'#ff5a3c',def:'#3aa8e8',bst:'#ffb21e',cur:'#b08ad0'};
 const NODEC={battle:'#efe6d2',elite:'#ff8a6a',myst:'#c9a0ff',rest:'#ffb04a',shop:'#f2c14e',boss:'#f2c14e'};
-const ICON_LIST=[['heart','#ff5a4a'],['coin','#f2c14e'],['sword','#ff7a5c'],['shield','#7cc8ef'],['up','#ffb38a'],['hex','#c9a0ff'],['curse','#c9a0ff'],['sound','#efe6d2'],['mute','#efe6d2'],['book','#c3d0cc'],...Object.entries(NODEC)];
+const ICON_LIST=[['heart','#ff5a4a'],['coin','#f2c14e'],['sword','#ff7a5c'],['shield','#7cc8ef'],['up','#ffb38a'],['hex','#c9a0ff'],['curse','#c9a0ff'],['sound','#efe6d2'],['mute','#efe6d2'],['book','#c3d0cc'],...Object.entries(NODEC),...['myst','book','rest','drop','elite','shop','boss'].map(k=>[k,'#ffd86a'])];
 const ico=(id,col)=>`<img class="pi" src="${PIX['i'+id+col]||''}" alt="">`;
 const relIco=k=>`<img class="pi" src="${PIX['r'+k]||''}" alt="">`;
 const symInner=id=>{const s=document.getElementById(id);return s?s.innerHTML:''};
@@ -631,16 +658,170 @@ async function pixelate(inner,vw,vh,w,h,o){o=o||{};
    else if(at(X-1,Y)||at(X+1,Y)||at(X,Y-1)||at(X,Y+1)){d[p]=26;d[p+1]=14;d[p+2]=20;d[p+3]=255}}}
  x.putImageData(id,0,0);return cv.toDataURL()}
 const artInner=(ic,col)=>`<rect width="240" height="170" rx="16" fill="#0f2224"/><path d="M0 30h240M0 60h60M180 60h60M0 90h60M180 90h60M0 120h60M180 120h60M30 0v30M90 0v30M150 0v30M210 0v30M30 60v30M210 60v30M30 120v30M210 120v30" stroke="#1d3a38" stroke-width="4"/><path d="M60 170V84a60 60 0 0 1 120 0v86z" fill="#081315"/><path d="M60 170V84a60 60 0 0 1 120 0v86" fill="none" stroke="#3a6a66" stroke-width="10"/><circle cx="120" cy="108" r="40" fill="${col}" opacity=".18"/><g transform="translate(94 82) scale(${52/24})" style="color:${col}">${symInner('ic-'+ic)}</g><rect y="150" width="240" height="20" fill="#2a4644"/>`;
-async function buildPixels(){const jobs=[],add=(k,p)=>jobs.push(p.then(u=>{PIX[k]=u})),noSh=s=>s.split(SH).join('');
- Object.keys(SPR).forEach(k=>add('s'+k,pixelate(noSh(SPR[k]),200,190,62,59)));
- add('hero',pixelate(noSh(HERO),200,190,62,59));
- ZONES.forEach((z,i)=>add('z'+i,pixelate(z.bg+VIG,1000,420,250,105,{bg:1,step:20,sat:1.3,gain:1.45})));
- add('title',pixelate(TITLE_ART.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,''),400,520,134,174));
- ['myst','book','shop','rest','drop','elite','boss'].forEach(ic=>add('a'+ic,pixelate(artInner(ic,'#f2c14e'),240,170,120,85)));
+async function buildPixels(){buildSprites();const jobs=[],add=(k,p)=>jobs.push(p.then(u=>{PIX[k]=u})),noSh=s=>s.split(SH).join('');
+ 
+ 
+ 
+ 
+ 
  Object.keys(CARDS).forEach(k=>add('c'+k,pixelate(symInner('c-'+k),24,24,18,18,{color:TYPEC[CARDS[k].t],th:90})));
  ICON_LIST.forEach(([id,col])=>add('i'+id+col,pixelate(symInner('ic-'+id),24,24,16,16,{color:col,th:90})));
  Object.keys(RELIC_ART).forEach(k=>add('r'+k,pixelate(RELIC_ART[k],24,24,20,20,{th:90})));
  await Promise.all(jobs)}
+
+/* ---------- hand-built pixel art: sprites are drawn pixel by pixel on tiny grids, scenes with whole-pixel rectangles ---------- */
+const OUT='#1a0e14';
+function grid(w,h,draw){const g=new Array(w*h).fill(null);
+ const P=(x,y,c)=>{x=Math.floor(x);y=Math.floor(y);if(x>=0&&y>=0&&x<w&&y<h)g[y*w+x]=c};
+ const R=(x,y,ww,hh,c)=>{for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)P(x+i,y+j,c)};
+ const E=(cx,cy,rx,ry,c)=>{for(let y=Math.floor(cy-ry-1);y<=cy+ry;y++)for(let x=Math.floor(cx-rx-1);x<=cx+rx;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)P(x,y,c)}};
+ const L=(x0,y0,x1,y1,c)=>{x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){P(x0,y0,c);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}};
+ const F=(pts,c)=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++)for(let x=Math.floor(Math.min(...xs));x<=Math.max(...xs);x++){const px=x+.5,py=y+.5;let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)ins=!ins}if(ins)P(x,y,c)}};
+ draw({P,R,E,L,F});return{w,h,g}}
+function gridURL(sp){const W=sp.w+2,H=sp.h+2,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),at=(i,j)=>i>=0&&j>=0&&i<sp.w&&j<sp.h?sp.g[j*sp.w+i]:null;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=at(i-1,j-1);if(c){x.fillStyle=c;x.fillRect(i,j,1,1)}else if(at(i-2,j-1)||at(i,j-1)||at(i-1,j-2)||at(i-1,j)){x.fillStyle=OUT;x.fillRect(i,j,1,1)}}
+ return cv.toDataURL()}
+const SPRITE_DEF={
+ hero:[32,32,({P,R,E,L,F})=>{
+  F([[9,13],[20,13],[24,30],[6,30]],'#5a1a16');F([[9,13],[12,13],[9,30],[6,30]],'#74241e');
+  R(11,25,3,4,'#3a2416');R(16,25,3,4,'#3a2416');R(10,29,4,2,'#22140e');R(16,29,5,2,'#22140e');
+  F([[10,15],[20,15],[21,26],[9,26]],'#7a5232');R(10,16,2,10,'#94683e');R(19,16,2,10,'#5e3e24');
+  R(9,21,13,2,'#3a2416');P(15,21,'#f2c14e');P(15,22,'#c8962a');
+  E(15,9.5,7,7,'#a8332a');F([[8,11],[22,11],[22,16],[8,16]],'#a8332a');R(19,9,3,7,'#82241c');
+  L(10,5,13,3,'#d8584a');L(9,7,9,11,'#d8584a');P(14,3,'#d8584a');
+  E(16.5,10.5,3.8,3.4,'#140b09');P(15,10,'#f6eedc');P(18,10,'#f6eedc');
+  F([[1,15],[9,15],[9,22],[5,27],[1,22]],'#2f7fb0');L(1,15,8,15,'#86d0f4');L(1,16,1,21,'#86d0f4');R(7,16,2,6,'#1f5a80');R(4,18,2,3,'#f2c14e');P(4,18,'#ffe08a');
+  R(21,17,3,3,'#7a5232');R(23,15,2,2,'#e8b890');
+  L(25,14,30,3,'#eef4f8');L(26,14,31,3,'#9aa8b2');P(30,2,'#ffffff');L(21,13,26,18,'#d09a40');L(23,17,22,19,'#4a2a14')}],
+ rat:[34,20,({P,R,E,L,F})=>{
+  L(27,14,31,10,'#b07a72');L(31,10,33,5,'#b07a72');
+  E(19,12,9,6.5,'#5e4c44');E(18,9,6,2.5,'#7a6458');E(19,16,7,2.2,'#7e6a60');R(22,13,6,4,'#4a3a34');
+  for(let x=13;x<=25;x+=2){P(x,5,'#3a2c26');P(x+1,6,'#3a2c26')}
+  E(9,12,5.5,4.5,'#5e4c44');E(8,10.5,3.5,1.8,'#7a6458');F([[0,13],[5,10],[6,16],[1,15]],'#6e5a50');P(0,13,'#e07a8a');
+  P(7,11,'#ff3b2a');P(8,11,'#a01e14');E(11,6.5,2.5,3,'#6e5a50');E(11,6.8,1.2,1.8,'#c07a80');
+  P(3,15,'#f4ecd8');P(4,15,'#f4ecd8');R(9,17,2,3,'#2e2420');R(14,18,2,2,'#2e2420');R(22,18,2,2,'#2e2420');R(26,17,2,3,'#2e2420');
+  P(21,10,'#9aaa3a');P(24,12,'#9aaa3a');P(17,13,'#9aaa3a')}],
+ slime:[32,28,({P,R,E,L,F})=>{
+  E(16,16,14,10.5,'#3a7a36');R(2,17,29,10,'#3a7a36');R(2,24,29,3,'#285a26');R(26,12,4,13,'#2e6a2c');
+  E(9,11,3.5,2.5,'#86d070');P(7,10,'#c8f0a0');P(8,10,'#c8f0a0');
+  R(13,14,6,4,'#a8b890');R(14,18,4,2,'#a8b890');P(14,15,'#1a3a1a');P(15,15,'#1a3a1a');P(17,15,'#1a3a1a');P(18,15,'#1a3a1a');P(16,17,'#1a3a1a');
+  L(21,21,27,18,'#a8b890');P(5,20,'#86d070');P(23,12,'#86d070');P(10,22,'#5aa050');
+  [[10,8],[19,7],[24,12],[6,15],[15,6]].forEach(([x,y])=>{P(x,y,'#f0ff6a');P(x+1,y,'#c8d84a')});
+  R(6,27,2,1,'#285a26');R(20,27,1,1,'#285a26')}],
+ goblin:[30,32,({P,R,E,L,F})=>{
+  F([[9,15],[21,15],[24,30],[6,30]],'#3a2b22');F([[16,15],[21,15],[24,30],[18,30]],'#2a1d16');
+  R(9,30,3,2,'#22160e');R(17,30,3,2,'#22160e');R(9,22,13,1,'#5a3b28');P(14,22,'#d0a040');
+  R(5,18,5,3,'#5a8a3e');L(1,24,6,14,'#e0e8ec');L(2,24,7,14,'#8a949a');R(4,19,3,2,'#4a2a14');
+  F([[0,5],[10,9],[9,13]],'#6a9a4a');F([[29,5],[20,9],[21,13]],'#5a8a3e');L(3,7,8,10,'#3e6a2a');L(26,7,22,10,'#3e6a2a');
+  E(15,11,6.5,5.5,'#6a9a4a');E(13,9.5,3,1.6,'#8ab86a');R(18,10,3,5,'#5a8a3e');
+  E(15,5.5,7.5,3.5,'#2a1f19');R(8,6,15,2,'#2a1f19');
+  R(10,8,10,1,'#3e5a2a');P(12,10,'#ffe14a');P(13,10,'#ffe14a');P(17,10,'#ffe14a');P(18,10,'#ffe14a');P(13,10,'#5a3a00');P(17,10,'#5a3a00');
+  P(15,12,'#3e6a2a');R(11,14,8,2,'#1a0f0a');P(11,14,'#efe4c8');P(13,14,'#efe4c8');P(15,14,'#efe4c8');P(17,14,'#efe4c8');P(12,15,'#efe4c8');P(16,15,'#efe4c8');
+  L(18,8,19,12,'#8a3a2a')}],
+ archer:[30,32,({P,R,E,L,F})=>{
+  F([[9,7],[21,7],[25,31],[5,31]],'#2e2a26');F([[17,7],[21,7],[25,31],[19,31]],'#221e1b');for(let x=6;x<25;x+=4){P(x,31,null);P(x+1,30,null);P(x+1,31,null)}
+  R(11,15,9,10,'#120e0c');for(const y of[16,18,20,22])L(12,y,18,y,'#d8cfb6');R(15,15,1,10,'#e8dfc6');
+  F([[8,10],[10,3],[15,0],[20,3],[22,10],[19,6],[15,4],[11,6]],'#3a3530');
+  E(15,8,5,4.5,'#e6dcc2');R(12,10,7,3,'#e6dcc2');R(13,13,5,1,'#e6dcc2');P(18,9,'#bcb298');P(18,10,'#bcb298');
+  R(12,7,2,2,'#140f0c');R(16,7,2,2,'#140f0c');P(12,7,'#ff6a2a');P(16,7,'#ff6a2a');P(14,10,'#140f0c');P(14,12,'#140f0c');P(16,12,'#140f0c');
+  L(5,17,11,16,'#d8cfb6');
+  L(5,3,2,9,'#7a4a22');L(2,9,2,23,'#7a4a22');L(2,23,5,29,'#7a4a22');L(5,3,9,16,'#c8c0a8');L(9,16,5,29,'#c8c0a8');
+  L(1,16,10,16,'#9a7a54');P(0,16,'#d0d8dc');P(1,15,'#d0d8dc');P(1,17,'#d0d8dc')}],
+ cultist:[26,36,({P,R,E,L,F})=>{
+  P(19,3,'#5a5a5a');P(20,1,'#5a5a5a');P(18,0,'#4a4a4a');
+  F([[8,12],[18,12],[25,35],[1,35]],'#6a1f2a');F([[14,12],[18,12],[25,35],[17,35]],'#4a1420');L(9,14,5,34,'#8a2a38');for(let x=2;x<25;x+=4)P(x,35,null);
+  E(13,9,6.5,7,'#7a2634');L(8,5,10,3,'#9a3646');E(13,10,4,4.6,'#0a0304');
+  R(11,7,5,7,'#ddd3c0');R(12,14,3,1,'#ddd3c0');R(15,8,1,6,'#b8ae9a');P(12,9,'#0a0304');P(14,9,'#0a0304');P(12,10,'#ff8a3c');P(14,10,'#ff8a3c');P(14,7,'#8a8070');P(13,8,'#8a8070');
+  R(10,20,7,2,'#ddd3c0');L(13,19,13,15,'#d0d8dc');P(13,14,'#ffffff');
+  E(13,27,3.5,3.5,'#ff8a3c');E(13,27,2,2,'#4a1420');P(13,27,'#ffd06a')}],
+ golem:[36,32,({P,R,E,L,F})=>{
+  R(10,26,6,6,'#4a4540');R(20,26,6,6,'#4a4540');R(10,26,2,6,'#5a554e');
+  F([[7,10],[29,10],[31,26],[5,26]],'#7a746c');R(8,10,20,2,'#9a948a');R(5,22,26,4,'#5a554e');L(7,18,29,18,'#5a554e');
+  R(0,11,7,13,'#6a655e');R(29,11,7,13,'#5a554e');R(0,11,2,13,'#8a847a');R(0,22,7,6,'#55504a');R(29,22,7,6,'#45403b');
+  R(12,3,12,8,'#8a847a');R(12,3,12,1,'#aaa498');R(21,4,3,7,'#6a655e');R(14,6,8,2,'#ff8a1c');P(17,6,'#ffd06a');P(18,6,'#ffd06a');
+  L(18,12,15,17,'#ff7a1c');L(15,17,19,20,'#ff7a1c');L(19,20,16,25,'#ff7a1c');P(17,19,'#ffd06a');L(9,13,12,16,'#ff7a1c');L(26,13,24,17,'#ff7a1c');L(2,14,4,17,'#ff7a1c');
+  for(let x=6;x<30;x+=3){P(x,20,'#2a2724');P(x+1,20,'#2a2724')}}],
+ knight:[32,36,({P,R,E,L,F})=>{
+  F([[9,11],[23,11],[29,35],[4,35]],'#2a1430');F([[20,11],[23,11],[29,35],[23,35]],'#1c0c22');for(let x=5;x<29;x+=4)P(x,35,null);
+  R(3,5,2,26,'#b8c0c8');R(3,5,1,26,'#eef2f6');P(3,31,'#b8c0c8');R(0,6,8,2,'#a07a3a');R(3,1,2,5,'#3a2414');R(3,0,2,1,'#d0a040');
+  L(6,8,10,14,'#3a3e50');L(7,8,11,14,'#3a3e50');
+  F([[10,13],[22,13],[21,28],[11,28]],'#4c5164');R(11,14,2,13,'#6a7088');R(19,14,2,13,'#383c4c');R(10,20,12,2,'#262833');P(16,20,'#a8343a');
+  E(10,13,3.5,2.5,'#5e6480');E(22,13,3.5,2.5,'#4c5168');R(12,28,3,6,'#3a3e50');R(18,28,3,6,'#3a3e50');
+  R(11,3,10,10,'#3e4354');E(16,4,5,2.5,'#3e4354');L(12,3,12,11,'#5e6478');R(19,4,2,8,'#2e3240');
+  L(11,4,8,2,'#e0d4b8');L(8,2,7,0,'#e0d4b8');P(9,3,'#e0d4b8');L(20,4,23,2,'#c8bca0');L(23,2,24,0,'#c8bca0');P(22,3,'#c8bca0');
+  R(12,7,8,1,'#0a0a0e');R(15,5,2,6,'#0a0a0e');P(13,7,'#ff3b3b');P(18,7,'#ff3b3b')}],
+ hag:[32,32,({P,R,E,L,F})=>{
+  L(4,4,5,31,'#5a3e26');E(4.5,3,2.6,2.6,'#e0d6be');P(3,3,'#b05cff');P(5,3,'#b05cff');P(4,5,'#9a907a');
+  F([[9,12],[20,10],[28,16],[29,31],[8,31]],'#34452c');F([[20,13],[28,16],[29,31],[22,31]],'#26331f');for(let x=9;x<29;x+=4)P(x,31,null);
+  E(13,10,5,4.5,'#8a9a70');L(9,11,7,13,'#6a7a54');P(11,10,'#f0ff6a');P(12,10,'#a8b030');
+  L(9,7,8,17,'#a8a49a');L(11,7,10,18,'#bab6ac');L(15,7,15,16,'#8a867c');L(17,7,19,15,'#a8a49a');
+  R(6,5,15,1,'#251a2e');F([[9,5],[18,5],[24,0],[13,2]],'#251a2e');L(10,4,15,2,'#3e2e4a');
+  L(9,16,6,14,'#8a9a70');P(5,13,'#2a2a22');P(5,15,'#2a2a22');P(6,12,'#2a2a22')}],
+ warden:[44,44,({P,R,E,L,F})=>{
+  for(let y=0;y<20;y+=3){P(2,y,'#3a4448');P(2,y+1,'#3a4448');P(41,y,'#3a4448');P(41,y+1,'#3a4448')}
+  F([[6,18],[11,16],[7,36],[1,34]],'#2a3c44');F([[38,18],[33,16],[37,36],[43,34]],'#22323a');E(4,37,3.5,3,'#1a262c');E(40,37,3.5,3,'#1a262c');
+  F([[9,16],[35,16],[38,43],[6,43]],'#33505a');R(10,17,3,25,'#4a6a76');R(32,18,4,25,'#22363e');L(10,20,22,25,'#16242a');L(34,20,22,25,'#16242a');L(22,25,22,43,'#16242a');
+  L(16,30,17,32,'#62e6ff');L(17,32,18,30,'#62e6ff');L(26,30,27,32,'#62e6ff');L(27,32,28,30,'#62e6ff');L(20,36,24,36,'#62e6ff');
+  R(14,5,16,12,'#2c434c');E(22,6,8,3,'#2c434c');L(15,6,15,15,'#45606a');R(27,7,3,10,'#1e3036');
+  F([[13,8],[13,0],[16,3],[19,0],[22,3],[25,0],[28,3],[31,0],[31,8]],'#d0a030');P(13,0,'#ffe07a');P(19,0,'#ffe07a');P(25,0,'#ffe07a');P(31,0,'#ffe07a');R(13,6,19,2,'#a07420');P(22,6,'#d9472f');P(22,7,'#a02a1a');
+  R(17,10,10,4,'#0a0f12');R(19,11,6,2,'#ff4a2a');P(20,11,'#ffd0a0');P(22,11,'#1a0500');P(22,12,'#1a0500')}]
+};
+const SPRITE={},SPRITE_W={};
+function buildSprites(){for(const[k,[w,h,f]]of Object.entries(SPRITE_DEF)){SPRITE[k]=gridURL(grid(w,h,f));SPRITE_W[k]=w+2}}
+
+/* ---------- scenes ---------- */
+const BG={};
+function sceneURL(zi,W,H){const key=zi+'_'+W+'x'+H;if(BG[key])return BG[key];
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');let s=zi*977+W*31+H;const rnd=()=>(s=(s*16807+11)%2147483647)/2147483647;
+ const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
+ const D=(cx,cy,rx,ry,c)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let xx=Math.floor(cx-rx);xx<=cx+rx;xx++){const dx=(xx+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)R(xx,y,1,1,c)}};
+ const FY=Math.round(H*.56);
+ const bricks=(c0,c1,c2,bh,bw)=>{R(0,0,W,FY,c0);for(let y=0,r=0;y<FY;y+=bh,r++){R(0,y,W,1,c1);for(let xx=(r%2)*bw/2;xx<W;xx+=bw){R(xx,y,1,bh,c1);if(rnd()<.18)R(xx+1,y+1,bw-1,bh-1,c2)}}};
+ const floor=(c0,c1,c2,edge)=>{R(0,FY,W,H-FY,c0);let y=FY+2,h=3,r=0;while(y<H){R(0,y,W,1,c1);const bw=12+h*4;for(let xx=((r*7)%bw)-bw;xx<W;xx+=bw){R(xx,y,1,h,c1);if(rnd()<.2)R(xx+1,y+1,bw-1,h-1,c2)}y+=h+1;h+=1;r++}R(0,FY,W,2,edge)};
+ const crystal=(cx,base,hh,cl,cd,ch)=>{for(let i=-4;i<=4;i++){const t=hh-Math.round(Math.abs(i)*1.6)-(i>0?1:0);if(t>0)R(cx+i,base-t,1,t,i<0?cl:i>0?cd:ch)}};
+ const flame=(cx,by)=>{R(cx-3,by-4,7,4,'#ff6a14');R(cx-2,by-7,5,3,'#ff8a1c');R(cx-1,by-9,3,2,'#ffb04a');R(cx,by-11,1,2,'#ffe08a');R(cx-1,by-5,3,3,'#ffd06a')};
+ if(zi===0){bricks('#16302f','#0f2322','#1b3a38',8,16);
+  for(let ax=W*.1;ax<W;ax+=W*.27){D(ax,FY-34,15,15,'#2a5452');D(ax,FY-34,12,12,'#081615');R(ax-15,FY-34,30,34,'#2a5452');R(ax-12,FY-34,24,34,'#081615');R(ax-12,FY-6,24,6,'#0c201f')}
+  for(let i=0;i<W;i+=3+Math.floor(rnd()*6)){const l=4+Math.floor(rnd()*16);R(i,0,1,l,'#2f6a3a');if(rnd()<.4)R(i,l,1,1,'#5aa05a')}
+  floor('#1f3a36','#152a27','#26463f','#3a6460');
+  for(let i=0;i<5;i++){const px=rnd()*W,py=FY+8+rnd()*(H-FY-14);D(px,py,10+rnd()*14,2+rnd()*2,'#0e2a2e');R(px-4,py-1,6,1,'#3a8a8a')}
+  [[W*.03,FY+8,22],[W*.08,FY+12,14],[W*.95,FY+6,26],[W*.9,FY+10,16],[W*.99,FY+14,12]].forEach(([a,b,h])=>crystal(a,b,h,'#7ae4f0','#2a8aa8','#d8fcff'))}
+ else if(zi===1){bricks('#2a2830','#1e1c24','#33303a',9,18);
+  for(let r=0;r<2;r++)for(let i=0;i*22+12<W;i++){const cx=12+i*22,cy=10+r*18;R(cx-6,cy-2,12,13,'#0e0d12');D(cx,cy-2,6,4,'#0e0d12');D(cx,cy+5,3,2.6,'#b8b0a0');R(cx-2,cy+7,4,1,'#b8b0a0');R(cx-2,cy+4,1,1,'#0e0d12');R(cx+1,cy+4,1,1,'#0e0d12')}
+  floor('#2e2c34','#1e1c24','#38353f','#4a4652');
+  for(let i=0;i<6;i++){const cx=W*(.06+i*.18)+rnd()*8;R(cx,FY-5,2,6,'#e8e0c8');R(cx,FY-7,2,2,'#ffcf6a');R(cx,FY-8,1,1,'#fff4c0');R(cx-1,FY-8,1,1,'#ffcf6a');R(cx+2,FY-8,1,1,'#ffcf6a');R(cx,FY-9,2,1,'#ffe8a0')}
+  for(let i=0;i<8;i++){const bx=rnd()*W,by=FY+6+rnd()*(H-FY-10);R(bx,by,5,1,'#cfc6ae');R(bx-1,by-1,1,3,'#cfc6ae');R(bx+5,by-1,1,3,'#cfc6ae')}}
+ else if(zi===2){bricks('#3a1610','#2a0e0a','#4a1c14',8,16);
+  for(let i=0;i<7;i++){const cx=Math.round(W*(.08+i*.14)),l=10+Math.floor(rnd()*30);for(let y=0;y<l;y+=3)R(cx,y,2,2,'#1a0a08')}
+  x.fillStyle='rgba(255,106,20,.10)';x.fillRect(0,FY-20,W,20);
+  floor('#24100c','#160806','#2e140e','#5a2414');
+  for(let k=0;k<7;k++){let px=rnd()*W,py=FY+6+rnd()*(H-FY-10);for(let n=0;n<14;n++){R(px,py,2,1,'#ff6a14');if(n%3===0)R(px,py,1,1,'#ffc06a');px+=1+Math.floor(rnd()*3);py+=Math.floor(rnd()*3)-1}}
+  [W*.06,W*.94].forEach(cx=>{R(cx-6,FY+2,12,3,'#1a0a08');R(cx-4,FY+5,8,6,'#120604');R(cx-1,FY+11,2,6,'#120604');flame(cx,FY+2);R(cx-7,FY-6,1,1,'#ffb04a');R(cx+6,FY-8,1,1,'#ffb04a');R(cx-2,FY-14,1,1,'#ffd06a')});
+  for(let i=0;i<24;i++)R(rnd()*W,rnd()*FY,1,1,rnd()<.5?'#ffb04a':'#ff6a14')}
+ else{const bands=['#060b16','#0b1424','#121e34','#1a2944','#243656'];bands.forEach((c,i)=>R(0,i*FY/5,W,FY/5+1,c));
+  for(let i=1;i<5;i++){const y=Math.round(i*FY/5);for(let xx=(i%2);xx<W;xx+=2)R(xx,y-1,1,1,bands[i])}
+  for(let i=0;i<40;i++)R(rnd()*W,rnd()*FY*.8,1,1,rnd()<.2?'#ffffff':'#9ab0d0');
+  D(W*.8,H*.18,11,11,'#efe8d4');R(W*.8-4,H*.18-3,3,2,'#d8d0bc');R(W*.8+2,H*.18+3,2,2,'#d8d0bc');
+  let mh=FY-22;for(let xx=0;xx<W;xx++){mh+=Math.floor(rnd()*3)-1;mh=Math.max(FY-34,Math.min(FY-14,mh));R(xx,mh,1,FY-mh,'#101a2a')}
+  R(0,FY-12,W,12,'#3a4650');R(0,FY-12,W,1,'#5a6874');for(let xx=4;xx<W;xx+=18){R(xx,FY-19,10,7,'#3a4650');R(xx,FY-19,10,1,'#5a6874')}
+  floor('#4a525c','#363c44','#566070','#6a7480');R(W*.12,FY-30,6,32,'#2e3640');R(W*.12,FY-30,2,32,'#4a5460')}
+ x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,0,W,3);x.fillRect(0,H-3,W,3);
+ return BG[key]=cv.toDataURL()}
+function titleURL(){if(BG.title)return BG.title;const W=160,H=200,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');let s=4242;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
+ ['#060b16','#0b1424','#121e34','#1a2944','#243656','#2d4a5a'].forEach((c,i)=>R(0,i*30,W,31,c));
+ for(let i=0;i<50;i++)R(rnd()*W,rnd()*120,1,1,rnd()<.25?'#fff':'#9ab0d0');
+ for(let y=-12;y<=12;y++)for(let xx=-12;xx<=12;xx++)if(xx*xx+y*y<=144)R(124+xx,34+y,1,1,(xx-4)*(xx-4)+(y+3)*(y+3)<=100?'#0b1424':'#efe8d4');
+ let mh=150;for(let xx=0;xx<W;xx++){mh+=Math.floor(rnd()*3)-1;mh=Math.max(138,Math.min(160,mh));R(xx,mh,1,H-mh,'#101a2a')}
+ R(56,52,48,148,'#1d3a38');for(let y=52,r=0;y<200;y+=6,r++){R(56,y,48,1,'#132a28');for(let xx=56+(r%2)*6;xx<104;xx+=12)R(xx,y,1,6,'#132a28')}
+ R(56,52,6,148,'#2a5250');R(98,52,6,148,'#0f2220');
+ for(let xx=54;xx<106;xx+=10)R(xx,46,6,6,'#1d3a38');R(54,50,52,3,'#2a5250');
+ for(let y=0;y<30;y++)R(80-Math.round(y*.9),16+y,Math.round(y*1.8)+1,1,y%4?'#14282a':'#1a3436');
+ R(80,4,1,12,'#a7b8b3');R(81,4,8,3,'#d9472f');R(81,7,6,2,'#b03020');
+ [[74,70],[86,96],[66,120],[80,146],[90,172]].forEach(([a,b])=>{R(a,b,5,8,'#f2c14e');R(a,b,5,1,'#ffe08a');R(a+2,b,1,8,'#c8962a')});
+ R(0,186,W,14,'#0a1719');R(0,185,W,1,'#1d3a38');R(30,177,3,4,'#a8332a');R(30,181,3,4,'#5a1a16');R(31,178,1,1,'#f6eedc');
+ for(let i=0;i<9;i++){const t=i/8;R(34+t*40,183-t*30+Math.sin(t*9)*3,1,1,'#f2c14e')}
+ return BG.title=cv.toDataURL()}
 
 /* ---------- actions ---------- */
 function newRun(hard){clearSave();G={hp:70,max:70,gold:99,deck:[],relics:[],pos:null,visited:[],uid:0,feather:false,kills:0,map:null,shop:null,hard:!!hard};
@@ -665,6 +846,7 @@ const ACT={
  rm:()=>openPicker('Remove a card for 75 gold',()=>true,c=>{removeCard(c);sfx('coin');G.gold-=75;G.shop.rm=1;renderShop()}),
  rune:v=>{if(!MEM)return;if(+v===MEM.seq[MEM.got]){MEM.got++;if(MEM.got===MEM.seq.length){MEM=null;testWin('The runes flare gold and a hidden drawer slides open.')}else memAsk()}else{MEM=null;testFail('The rune sears your palm.',7)}}
 };
+window.addEventListener('resize',()=>{if(C&&!C.busy&&C.wide!==(SCR.clientWidth>=620))renderBattle()});
 document.addEventListener('click',e=>{if(e.target.id==='modal'){closeModal();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b.dataset.v)});
 document.addEventListener('keydown',e=>{const open=!$('#modal').hidden;if(open&&e.key==='Escape')return closeModal();
  const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('[data-act]:not(button)')){e.preventDefault();const f=ACT[t.dataset.act];if(f)f(t.dataset.v);return}

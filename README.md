@@ -12,7 +12,7 @@ Open `index.html` in any modern browser. No build step or dependencies (fonts lo
 - **Zones:** The Flooded Undercroft (1–4), The Ossuary Halls (5–9), The Ember Forges (10–14), The Broken Crown (boss).
 - **Battles:** draw 5 cards a turn but only play a limited number (3 to start). Relics like the Tempo Gauntlet and Crown of Haste raise the limit. Fight up to three enemies at once; click one to target it.
 - **Rooms:** Elites drop relics, Mysteries hold events and tests (riddles, a rune memory trial), Campfires heal or upgrade, Shops sell cards, relics and card removal.
-- **Art:** chunky pixel-art style. Sprites, backgrounds and icons are drawn as vector shapes and converted to outlined, shaded pixel art in the browser at startup.
+- **Art:** hand-built pixel art. Every character is drawn pixel by pixel with crisp outlines, and battles take place in a pixel scene for each zone, with the fighters standing on the floor.
 - **Relics:** every relic has its own icon on the relic shelf at the top right; hover or tap one to see what it does.
 - **Difficulty:** Standard or Brutal (enemies +20% HP, +1 damage).
 - **Sound:** music is generated live in the browser: an exploration theme that changes key in each zone, plus separate battle, elite and boss themes and sound effects. Use the Sound button to turn music or effects on or off and set the volume (remembered between visits).
