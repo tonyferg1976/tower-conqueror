@@ -6,7 +6,7 @@
 <title>Hollow Spire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700;800&family=Grenze+Gotisch:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: moody dungeon-crawler at night, tactile and game-like
    IDEA: a card table set inside a stone tower; the map is the tower itself
@@ -16,15 +16,15 @@
 :root{color-scheme:dark;--bg:#0d1d20;--stone:#17302f;--deep:#0b1719;--line:#2c5250;--ink:#f1ead8;--mute:#a7b8b3;--bone:#efe6d2;--atk:#d9472f;--def:#2f8fc2;--bst:#d9951f;--cur:#6d5a7a;--gold:#f2c14e}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d3d3b 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.5 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,h3{font-family:'Grenze Gotisch',Georgia,serif;font-weight:800;line-height:1.05;margin:0 0 .3em;text-wrap:balance}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d3d3b 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.5 'Pixelify Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:'Pixelify Sans',sans-serif;font-weight:800;line-height:1.05;margin:0 0 .3em;text-wrap:balance}
 h1{font-size:clamp(48px,8vw,76px);color:var(--gold)}h2{font-size:clamp(32px,4vw,42px)}h3{font-size:26px;margin-top:20px}
 p{margin:0 0 .6em}.muted{color:var(--mute)}
 button{font:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px max(4vw,12px);background:#0b1719ee;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
 .top[hidden]{display:none}
-.brand{font:800 24px 'Grenze Gotisch',serif;color:var(--gold);margin-right:6px}
+.brand{font:800 24px 'Pixelify Sans',sans-serif;color:var(--gold);margin-right:6px}
 .stat{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--stone);border:1px solid var(--line);font-weight:800;font-size:15px;color:var(--ink);white-space:nowrap}
 .stat svg{width:18px;height:18px}.stat.hp svg{color:#ff6a4f}.stat.gold svg{color:var(--gold)}
 button.stat{cursor:pointer;min-height:36px}button.stat:hover{border-color:var(--gold)}
@@ -53,12 +53,12 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 .mapwrap svg{display:block;width:100%;height:auto}
 .ln{stroke:#3b6461;stroke-width:4;stroke-dasharray:2 11;stroke-linecap:round}
 .ln.v{stroke:var(--gold);stroke-dasharray:none;opacity:.85}
-.node circle{fill:#0d1f21;stroke:#36605d;stroke-width:3}
+.node rect{fill:#0d1f21;stroke:#36605d;stroke-width:3}
 .node use{color:#7d9a95}
-.node.done circle{fill:#27443f;stroke:#5c7f78}.node.done use{color:#9cb4ae}
-.node.cur circle{fill:#3d3a1f;stroke:var(--gold);stroke-width:5}.node.cur use{color:var(--gold)}
-.node.go{cursor:pointer}.node.go circle{fill:#1e3b39;stroke:var(--gold);animation:pulse 1.5s infinite}
-.node.go use{color:var(--ink)}.node.go:hover circle,.node.go:focus circle{fill:#2f5b57}
+.node.done rect{fill:#27443f;stroke:#5c7f78}.node.done use{color:#9cb4ae}
+.node.cur rect{fill:#3d3a1f;stroke:var(--gold);stroke-width:5}.node.cur use{color:var(--gold)}
+.node.go{cursor:pointer}.node.go rect{fill:#1e3b39;stroke:var(--gold);animation:pulse 1.5s infinite}
+.node.go use{color:var(--ink)}.node.go:hover rect,.node.go:focus rect{fill:#2f5b57}
 .node.go.t-elite use,.node.cur.t-elite use{color:#ff8a6a}.node.go.t-boss use{color:var(--gold)}
 @keyframes pulse{50%{stroke-width:8;stroke-opacity:.55}}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;color:var(--mute);font-size:15px}
@@ -79,8 +79,8 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 .arena.elite{box-shadow:inset 0 0 0 2px #d9472f88,inset 0 0 60px #d9472f33}.arena.boss{box-shadow:inset 0 0 0 2px #f2c14e99,inset 0 0 80px #f2c14e33}
 .foe{position:relative;z-index:1;display:grid;justify-items:center;gap:6px;padding:6px}
 .sprite{width:100%;max-width:200px;height:auto;display:block}
-.nm{font:800 28px 'Grenze Gotisch',serif;text-align:center}
-.tag{font:800 13px 'Alegreya Sans',sans-serif;background:var(--atk);color:#fff;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.nm{font:800 28px 'Pixelify Sans',sans-serif;text-align:center}
+.tag{font:800 13px 'Pixelify Sans',sans-serif;background:var(--atk);color:#fff;padding:2px 8px;border-radius:999px;vertical-align:middle}
 .boss .tag{background:var(--gold);color:#1b1406}
 .intent{display:flex;align-items:center;gap:10px;min-height:42px;background:var(--deep);border:1px solid var(--line);padding:6px 14px;border-radius:999px}
 .intent:empty{visibility:hidden}
@@ -114,7 +114,7 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 .bctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px;flex-wrap:wrap}
 .pile{color:var(--mute);font-weight:800;white-space:nowrap}
 .log{color:var(--mute);text-align:center;min-height:1.5em;margin-top:10px}
-.float{position:fixed;z-index:30;pointer-events:none;font:800 30px 'Alegreya Sans',sans-serif;transform:translate(-50%,0);animation:rise .95s ease-out forwards;text-shadow:0 2px 0 #000,0 0 8px #000}
+.float{position:fixed;z-index:30;pointer-events:none;font:800 30px 'Pixelify Sans',sans-serif;transform:translate(-50%,0);animation:rise .95s ease-out forwards;text-shadow:0 2px 0 #000,0 0 8px #000}
 .float.dmg{color:#ff6a4f}.float.blk{color:#7cc8ef}.float.heal{color:#8be08b}.float.psn{color:#b6ef5f}.float.info{color:var(--gold)}
 @keyframes rise{to{transform:translate(-50%,-64px);opacity:0}}
 .hit{animation:shake .35s}
@@ -161,6 +161,44 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 @media(max-width:700px){.title,.scene{grid-template-columns:1fr}.tart svg{max-height:44vh;margin:auto}.shophead{grid-template-columns:110px minmax(0,1fr)}}
 @media(max-width:600px){.arena{grid-template-columns:minmax(0,.85fr) minmax(0,2fr);gap:4px;padding:10px 6px 16px}.foes{gap:2px}.side,.foe{padding:2px}.nm,.side .nm{font-size:17px}.intent{padding:4px 8px;gap:4px}.intent small{display:none}.it{font-size:16px}.it svg{width:16px;height:16px}.bar em{width:28px;height:30px;font-size:13px;left:-10px}.card{width:106px;height:160px}.card .ci{height:34px}.ci svg{width:26px;height:26px}.card .cn{font-size:14px;padding:6px 4px}.card .cd{font-size:13px;padding:2px 6px 7px}.hand{gap:7px}.relics{margin-left:0}.choice{flex-direction:column;align-items:start}.choice span{text-align:left}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.float{animation:fade 1s forwards!important}@keyframes fade{to{opacity:0}}}
+
+/* pixel-art skin */
+:root{--wood:#c8864a;--wood-d:#7a4a26;--wood-l:#ecb67c;--edge:#1a0e14}
+body,button,input,.float{font-family:'Pixelify Sans',system-ui,sans-serif}
+h1,h2,h3,.brand,.nm,.tag{font-family:'Pixelify Sans',system-ui,sans-serif;font-weight:700}
+h1{text-shadow:4px 4px 0 #6a3a10}
+img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
+.panel,.scene,.mpanel{border:3px solid var(--edge);border-radius:4px;background:#1d3634;box-shadow:inset 3px 3px 0 #ffffff14,inset -3px -3px 0 #0005,0 5px 0 #0007}
+.arena,.mapwrap{border:3px solid var(--edge);border-radius:4px;box-shadow:0 5px 0 #0007}
+.choice,.rrow,.tog,.vol{border:3px solid var(--edge);border-radius:4px;background:#12292a;box-shadow:inset 2px 2px 0 #ffffff10,0 3px 0 #0006}
+.tray{border:3px solid var(--edge);border-radius:4px;background:var(--wood);box-shadow:inset 3px 3px 0 var(--wood-l),inset -3px -3px 0 var(--wood-d),0 4px 0 #0007}
+.tray .who,.tray .plays span{color:#3a1f0d}
+.pip{border-radius:0;width:18px;height:18px;box-shadow:inset -3px -3px 0 #b07a10,0 0 0 2px var(--edge)}.pip.off{background:#5a3a20;border:0;box-shadow:inset 3px 3px 0 #0004,0 0 0 2px var(--edge)}
+.btn{border-radius:4px;border:3px solid var(--edge);box-shadow:inset -3px -4px 0 #b8861e,inset 3px 3px 0 #fff5,0 4px 0 #0008}
+.btn.ghost{background:#2a4644;box-shadow:inset -3px -3px 0 #0005,inset 3px 3px 0 #ffffff14,0 4px 0 #0007}
+.card{border-radius:4px;border:3px solid var(--edge);background:#f3dcb0;box-shadow:inset 3px 3px 0 #fff7,inset -3px -3px 0 #c9a46a,0 5px 0 #0008}
+.card .cn{border-bottom:3px solid var(--edge);text-shadow:2px 2px 0 #0006;font-weight:700}
+.card .ci img{width:44px;height:44px}.card .ct{color:#7a5a30}
+.stat{border:2px solid var(--edge);border-radius:4px;background:#24403e;box-shadow:inset 2px 2px 0 #ffffff12,0 3px 0 #0007}
+.pi{width:20px;height:20px;display:inline-block;vertical-align:middle}
+.legend .pi{width:24px;height:24px}
+.relics{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 6px;background:var(--wood);border:3px solid var(--edge);border-radius:4px;box-shadow:inset 2px 2px 0 var(--wood-l),inset -2px -2px 0 var(--wood-d)}
+.relic{width:42px;height:42px;padding:0;display:grid;place-items:center;background:#3a2414;border:2px solid var(--edge);border-radius:3px;box-shadow:inset 2px 2px 0 #0006;cursor:pointer}
+.relic .pi{width:32px;height:32px}.relic:hover,.relic:focus-visible{background:#5a3820}
+.norel{font-size:14px;color:#3a1f0d;padding:0 8px;font-weight:700}
+.it .pi{width:22px;height:22px}
+.intent,.chip{border:2px solid var(--edge);border-radius:4px}
+.bar{border-radius:2px;border:2px solid var(--edge);background:#2a1418}.bar i{border-radius:0;background:linear-gradient(#ff7a5c 0 45%,#d9472f 45%)}
+.bar em{border-radius:3px;border:2px solid var(--edge);box-shadow:inset 2px 2px 0 #fff4}
+.spw{position:relative;isolation:isolate;width:min(100%,186px)}.spw::after{content:"";position:absolute;left:16%;right:16%;bottom:1%;height:9%;background:#000a;border-radius:50%;z-index:-1}
+.sprite{width:100%;max-width:none}
+.bgz{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.tart img{width:100%;height:auto;max-height:76vh;object-fit:contain;display:block}
+.rg{width:40px;height:40px;display:grid;place-items:center;flex:none}.rg .pi{width:36px;height:36px}
+.spoils .pi{width:28px;height:28px}
+.node rect{rx:5px}
+.loading{text-align:center;padding:30vh 0;color:var(--mute);font-size:22px}
+@media(max-width:600px){.relic{width:34px;height:34px}.relic .pi{width:26px;height:26px}.relics{margin-left:0}.card .ci img{width:30px;height:30px}}
 </style>
 </head>
 <body>
@@ -320,17 +358,17 @@ function randomRelic(pref){const av=Object.keys(RELICS).filter(k=>!G.relics.incl
 function gain(k){G.relics.push(k);sfx('relic');if(k==='heart'){G.max+=10;G.hp+=10}}
 function removeCard(c){G.deck=G.deck.filter(x=>x.u!==c.u)}
 const canUp=c=>!c.up&&CARDS[c.k].t!=='cur';
-function cardHTML(c,attrs){const d=CARDS[c.k],v=c.up?d.b:d.a;return `<button class="card ${d.t}${c.up?' up':''}" ${attrs||''}><span class="cn">${d.n}${c.up?'+':''}</span><span class="ci"><svg><use href="#c-${c.k}"/></svg></span><span class="ct">${TN[d.t]}${d.x?' · Exhaust':''}</span><span class="cd">${d.d(v)}</span></button>`}
-function art(ic,col){col=col||'#f2c14e';return `<svg viewBox="0 0 240 170" class="eart" aria-hidden="true"><rect width="240" height="170" rx="16" fill="#0f2224"/><path d="M0 30h240M0 60h60M180 60h60M0 90h60M180 90h60M0 120h60M180 120h60M30 0v30M90 0v30M150 0v30M210 0v30M30 60v30M210 60v30M30 120v30M210 120v30" stroke="#17302f" stroke-width="3"/><path d="M60 170V84a60 60 0 0 1 120 0v86z" fill="#081315"/><path d="M60 170V84a60 60 0 0 1 120 0v86" fill="none" stroke="#2c5250" stroke-width="8"/><circle cx="120" cy="108" r="40" fill="${col}" opacity=".14"/><use href="#ic-${ic}" x="94" y="82" width="52" height="52" style="color:${col}"/><rect y="152" width="240" height="18" fill="#17302f"/></svg>`}
+function cardHTML(c,attrs){const d=CARDS[c.k],v=c.up?d.b:d.a;return `<button class="card ${d.t}${c.up?' up':''}" ${attrs||''}><span class="cn">${d.n}${c.up?'+':''}</span><span class="ci"><img src="${PIX['c'+c.k]||''}" alt=""></span><span class="ct">${TN[d.t]}${d.x?' · Exhaust':''}</span><span class="cd"><span>${d.d(v)}</span></span></button>`}
+function art(ic){return `<img class="eart" src="${PIX['a'+ic]||''}" alt="">`}
 
 /* ---------- top bar ---------- */
 function renderBar(){const b=$('#bar');if(!G){b.hidden=true;return}b.hidden=false;const fl=G.pos?G.pos.f+1:0;
- b.innerHTML=`<span class="brand">Hollow Spire</span><span class="stat hp" title="Health"><svg><use href="#ic-heart"/></svg>${G.hp}/${G.max}</span><span class="stat gold" title="Gold"><svg><use href="#ic-coin"/></svg>${G.gold}</span><span class="stat">Floor ${fl}/15</span><span class="stat" title="Cards you may play each turn">${basePlays()} plays/turn</span>${G.hard?'<span class="stat" style="color:#ff8a6a">Brutal</span>':''}<button class="stat" data-act="deck">Deck ${G.deck.length}</button><button class="stat" data-act="audio" aria-label="Sound settings"><svg><use href="#ic-${AU.set.music||AU.set.sfx?'sound':'mute'}"/></svg>Sound</button><span class="relics">${G.relics.map(k=>`<button class="relic" data-act="relic" data-v="${k}" title="${RELICS[k].n}: ${RELICS[k].d}" aria-label="${RELICS[k].n}" style="--c:${RELICS[k].c}"><svg><use href="#ic-gem"/></svg></button>`).join('')}</span>`}
+ b.innerHTML=`<span class="brand">Hollow Spire</span><span class="stat hp" title="Health">${ico('heart','#ff5a4a')}${G.hp}/${G.max}</span><span class="stat gold" title="Gold">${ico('coin','#f2c14e')}${G.gold}</span><span class="stat">Floor ${fl}/15</span><span class="stat" title="Cards you may play each turn">${basePlays()} plays/turn</span>${G.hard?'<span class="stat" style="color:#ff8a6a">Brutal</span>':''}<button class="stat" data-act="deck">Deck ${G.deck.length}</button><button class="stat" data-act="audio" aria-label="Sound settings">${ico(AU.set.music||AU.set.sfx?'sound':'mute','#efe6d2')}Sound</button><span class="relics" aria-label="Your relics">${G.relics.length?G.relics.map(k=>`<button class="relic" data-act="relic" data-v="${k}" title="${RELICS[k].n}: ${RELICS[k].d}" aria-label="${RELICS[k].n}: ${RELICS[k].d}">${relIco(k)}</button>`).join(''):'<span class="norel">No relics yet</span>'}</span>`}
 
 /* ---------- title & help ---------- */
 const TITLE_ART=`<svg viewBox="0 0 400 520" role="img" aria-label="A dark tower under a moonlit sky"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081214"/><stop offset=".7" stop-color="#16393a"/><stop offset="1" stop-color="#2d5a52"/></linearGradient><linearGradient id="tw" x1="0" x2="1"><stop offset="0" stop-color="#0a1719"/><stop offset=".55" stop-color="#21413f"/><stop offset="1" stop-color="#0a1719"/></linearGradient></defs><rect width="400" height="520" rx="24" fill="url(#sky)"/><circle cx="310" cy="86" r="38" fill="#f1ead8"/><circle cx="326" cy="76" r="34" fill="#0b1719"/><g fill="#f1ead8"><circle cx="60" cy="60" r="1.6"/><circle cx="120" cy="110" r="1.2"/><circle cx="240" cy="40" r="1.4"/><circle cx="350" cy="170" r="1.2"/><circle cx="40" cy="190" r="1.4"/><circle cx="270" cy="140" r="1"/></g><path d="M0 440L80 380l70 50 90-60 90 50 70-30v130H0z" fill="#0f2426"/><path d="M140 472L156 122h88l16 350z" fill="url(#tw)"/><path d="M146 124L200 24l54 100z" fill="#11262a"/><path d="M200 24V6" stroke="#a7b8b3" stroke-width="2"/><path d="M200 6h24l-6 6 6 6h-24z" fill="#d9472f"/><g fill="#f2c14e"><rect x="190" y="150" width="20" height="30" rx="10"/><rect x="168" y="222" width="16" height="26" rx="8" opacity=".8"/><rect x="214" y="272" width="16" height="26" rx="8"/><rect x="184" y="336" width="18" height="28" rx="9" opacity=".7"/><rect x="214" y="400" width="16" height="26" rx="8" opacity=".9"/></g><path d="M118 478Q300 450 236 392 124 352 202 300 292 252 192 212 126 180 200 132" fill="none" stroke="#f2c14e" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M0 468Q200 448 400 468v52H0z" fill="#0a1719"/><circle cx="118" cy="466" r="6" fill="#f1ead8"/><g transform="rotate(-14 70 250)"><rect x="40" y="214" width="56" height="78" rx="6" fill="#efe6d2"/><rect x="40" y="214" width="56" height="16" rx="6" fill="#d9472f"/></g><g transform="rotate(12 340 300)"><rect x="312" y="262" width="56" height="78" rx="6" fill="#efe6d2"/><rect x="312" y="262" width="56" height="16" rx="6" fill="#2f8fc2"/></g><g transform="rotate(18 330 200)"><rect x="310" y="176" width="42" height="58" rx="5" fill="#efe6d2"/><rect x="310" y="176" width="42" height="12" rx="5" fill="#d9951f"/></g></svg>`;
 function title(){G=null;C=null;renderBar();const sv=loadSave();
- SCR.innerHTML=`<section class="title"><div class="tart">${TITLE_ART}</div><div><h1>Hollow Spire</h1><p>Nobody who climbs the Hollow Spire comes down the same, if they come down at all. Fifteen floors of stone and hunger stand between you and whatever rules the summit.</p><p>Chart your own route, shape a deck of steel and nerve, and claim the relics that turn a desperate climber into something the tower should fear.</p><div class="choices">${sv?`<button class="btn" data-act="cont">Continue climb</button>`:''}<button class="btn ${sv?'ghost':''}" data-act="pickdiff">New climb</button><button class="btn ghost" data-act="help">How to play</button><button class="btn ghost" data-act="audio">Sound</button></div></div></section>`;music('ambient',0)}
+ SCR.innerHTML=`<section class="title"><div class="tart"><img src="${PIX.title}" alt="A dark tower under a moonlit sky"></div><div><h1>Hollow Spire</h1><p>Nobody who climbs the Hollow Spire comes down the same, if they come down at all. Fifteen floors of stone and hunger stand between you and whatever rules the summit.</p><p>Chart your own route, shape a deck of steel and nerve, and claim the relics that turn a desperate climber into something the tower should fear.</p><div class="choices">${sv?`<button class="btn" data-act="cont">Continue climb</button>`:''}<button class="btn ${sv?'ghost':''}" data-act="pickdiff">New climb</button><button class="btn ghost" data-act="help">How to play</button><button class="btn ghost" data-act="audio">Sound</button></div></div></section>`;music('ambient',0)}
 function pickDiff(){scene('Choose your trial','boss','The gate grinds open. How hard do you want the tower to fight back?',[{l:'Standard',s:'A fair, demanding climb',fn:()=>newRun(false)},{l:'Brutal',s:'Enemies have 20% more HP and hit 1 harder',fn:()=>newRun(true)},{l:'Back',fn:title}])}
 function help(){scene('How to play','myst',`<ul class="rules"><li><b>Climb.</b> On the tower map, choose a glowing room. Paths only lead upward, so plan a few floors ahead. The Spire Warden waits on floor 15.</li><li><b>Rooms.</b> Battles pay gold and a card. Elites hit hard but always drop a relic. Mysteries hold events and tests that can win relics. Campfires heal or upgrade a card. Shops sell cards, relics and card removal.</li><li><b>The play limit.</b> Each turn you draw 5 cards but may only play a few of them, shown as gold pips. You start at 3. Relics such as the Tempo Gauntlet and Crown of Haste raise it permanently; Focus and Adrenaline add plays for a single turn.</li><li><b>Cards.</b> Red attacks deal damage. Blue defense cards give Block, which absorbs damage until your next turn. Gold boosts build Strength, draw cards or cripple the enemy. Damage on cards updates live: green means boosted, red means reduced.</li><li><b>Targeting.</b> When you face several enemies, click one to target it. Cleave hits them all.</li><li><b>Intent.</b> The icon above each enemy shows exactly what it will do next turn.</li><li><b>Statuses.</b> Strength adds damage. Weak deals 25% less. Vulnerable takes 50% more. Poison deals damage each turn, then fades by 1. Thorns hurt attackers.</li><li><b>Keys.</b> 1–9 play cards, E ends your turn, M toggles music.</li></ul>`,[{l:'Back',fn:title}])}
 
@@ -349,14 +387,14 @@ const mx=(f,c)=>f===14?350:110+c*80+((f*7+c*13)%5-2)*6,my=f=>MH-MB-f*MG;
 function reachable(){if(!G.pos)return G.map[0].filter(Boolean).map(n=>n.f+','+n.c);if(G.pos.f===13)return['14,3'];if(G.pos.f>=14)return[];return G.map[G.pos.f][G.pos.c].nx.map(c=>(G.pos.f+1)+','+c)}
 function showMap(){C=null;E=null;G.shop=null;save();renderBar();ambient();
  const re=reachable(),vis=G.visited,cur=G.pos?G.pos.f+','+G.pos.c:'';let ln='',nd='';
- const nodeSVG=(f,c,t,r)=>{const id=f+','+c,cls=id===cur?'cur':vis.includes(id)?'done':re.includes(id)?'go':'';const go=cls==='go';return `<g class="node t-${t} ${cls}" transform="translate(${mx(f,c)} ${my(f)})" ${go?`data-act="go" data-v="${id}" tabindex="0" role="button" aria-label="${LBL[t]} on floor ${f+1}"`:''}><circle r="${r}"/><use href="#ic-${t}" x="${-r*.58}" y="${-r*.58}" width="${r*1.16}" height="${r*1.16}"/></g>`};
+ const nodeSVG=(f,c,t,r)=>{const id=f+','+c,cls=id===cur?'cur':vis.includes(id)?'done':re.includes(id)?'go':'';const go=cls==='go';return `<g class="node t-${t} ${cls}" transform="translate(${mx(f,c)} ${my(f)})" ${go?`data-act="go" data-v="${id}" tabindex="0" role="button" aria-label="${LBL[t]} on floor ${f+1}"`:''}><rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" rx="5"/><image href="${PIX['i'+t+NODEC[t]]}" x="${-r*.66}" y="${-r*.66}" width="${r*1.32}" height="${r*1.32}" style="image-rendering:pixelated"/></g>`};
  G.map.forEach((row,f)=>row.forEach(n=>{if(!n)return;const tg=f===13?[[14,3]]:n.nx.map(c=>[f+1,c]);tg.forEach(([f2,c2])=>{const v=vis.includes(f+','+n.c)&&vis.includes(f2+','+c2);ln+=`<line class="ln${v?' v':''}" x1="${mx(f,n.c)}" y1="${my(f)}" x2="${mx(f2,c2)}" y2="${my(f2)}"/>`});nd+=nodeSVG(f,n.c,n.t,26)}));
  nd+=nodeSVG(14,3,'boss',40);
  let cren='';for(let x=40;x<660;x+=62)cren+=`<rect x="${x}" y="40" width="36" height="32" fill="#1c3735"/>`;
  let win='';for(let f=0;f<14;f+=2)win+=`<rect x="630" y="${my(f+1)-40}" width="14" height="26" rx="7" fill="#f2c14e" opacity=".35"/>`;
- const bg=`<defs><pattern id="brick" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#16302f"/><path d="M0 20H80M0 40H80M40 0V20M0 20V40M80 20V40" stroke="#0e2224" stroke-width="3"/></pattern></defs><rect x="40" y="70" width="620" height="${MH-70}" fill="url(#brick)"/><rect x="40" y="70" width="22" height="${MH-70}" fill="#000" opacity=".35"/><rect x="638" y="70" width="22" height="${MH-70}" fill="#000" opacity=".35"/>${cren}<rect x="40" y="70" width="620" height="10" fill="#1c3735"/>${win}${ZONES.map((z,i)=>{const lo=i?ZONES[i-1].to+1:0,y1=i===3?70:my(z.to)-MG/2,y2=lo===0?MH-40:my(lo)+MG/2;return `<rect x="62" y="${y1}" width="576" height="${y2-y1}" fill="${z.c}" opacity=".05"/><path d="M62 ${y2}H638" stroke="${z.c}" stroke-opacity=".25" stroke-width="2" stroke-dasharray="6 8"/><text transform="translate(54 ${(y1+y2)/2}) rotate(-90)" text-anchor="middle" fill="${z.c}" font-size="15" font-weight="800" opacity=".85" font-family="Alegreya Sans,sans-serif">${z.n}</text>`}).join('')}<circle cx="350" cy="${my(14)}" r="70" fill="#f2c14e" opacity=".08"/><rect x="0" y="${MH-40}" width="${MW}" height="40" fill="#0a1719"/>`;
+ const bg=`<defs><pattern id="brick" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#16302f"/><path d="M0 20H80M0 40H80M40 0V20M0 20V40M80 20V40" stroke="#0e2224" stroke-width="3"/></pattern></defs><rect x="40" y="70" width="620" height="${MH-70}" fill="url(#brick)"/><rect x="40" y="70" width="22" height="${MH-70}" fill="#000" opacity=".35"/><rect x="638" y="70" width="22" height="${MH-70}" fill="#000" opacity=".35"/>${cren}<rect x="40" y="70" width="620" height="10" fill="#1c3735"/>${win}${ZONES.map((z,i)=>{const lo=i?ZONES[i-1].to+1:0,y1=i===3?70:my(z.to)-MG/2,y2=lo===0?MH-40:my(lo)+MG/2;return `<rect x="62" y="${y1}" width="576" height="${y2-y1}" fill="${z.c}" opacity=".05"/><path d="M62 ${y2}H638" stroke="${z.c}" stroke-opacity=".25" stroke-width="2" stroke-dasharray="6 8"/><text transform="translate(54 ${(y1+y2)/2}) rotate(-90)" text-anchor="middle" fill="${z.c}" font-size="15" font-weight="800" opacity=".85" font-family="Pixelify Sans,sans-serif">${z.n}</text>`}).join('')}<circle cx="350" cy="${my(14)}" r="70" fill="#f2c14e" opacity=".08"/><rect x="0" y="${MH-40}" width="${MW}" height="40" fill="#0a1719"/>`;
  const fl=G.pos?G.pos.f+2:1;
- SCR.innerHTML=`<div class="maphead"><div><h2>The tower map</h2><p class="muted">${fl<=15?`Floor ${fl} of 15. Choose a glowing room.`:''}</p></div><p class="muted">${G.deck.length} cards · ${basePlays()} plays per turn · ${G.relics.length} relics</p></div><div class="mapwrap" id="mapwrap"><svg id="mapsvg" viewBox="0 0 ${MW} ${MH}" role="group" aria-label="Tower map">${bg}${ln}${nd}</svg></div><div class="legend">${Object.keys(LBL).map(k=>`<span><svg><use href="#ic-${k}"/></svg>${LBL[k]}</span>`).join('')}</div>`;
+ SCR.innerHTML=`<div class="maphead"><div><h2>The tower map</h2><p class="muted">${fl<=15?`Floor ${fl} of 15. Choose a glowing room.`:''}</p></div><p class="muted">${G.deck.length} cards · ${basePlays()} plays per turn · ${G.relics.length} relics</p></div><div class="mapwrap" id="mapwrap"><svg id="mapsvg" viewBox="0 0 ${MW} ${MH}" role="group" aria-label="Tower map">${bg}${ln}${nd}</svg></div><div class="legend">${Object.keys(LBL).map(k=>`<span>${ico(k,NODEC[k])}${LBL[k]}</span>`).join('')}</div>`;
  requestAnimationFrame(()=>{const w=$('#mapwrap'),s=$('#mapsvg');if(!w||!s)return;const k=s.clientWidth/MW;w.scrollTop=my(Math.min(fl-1,14))*k-w.clientHeight*.6})}
 function go(f,c){sfx('step');G.pos={f,c};G.visited.push(f+','+c);const t=f===14?'boss':G.map[f][c].t;
  if(t==='battle')startCombat(encounter(),'battle');else if(t==='elite')startCombat([pick(['golem','knight','hag'])],'elite');else if(t==='boss')startCombat(['warden'],'boss');else if(t==='myst')mystery();else if(t==='rest')rest();else if(t==='shop')shop()}
@@ -407,22 +445,22 @@ function enemyAct(f){const it=f.pat[f.i%f.pat.length];f.i++;
  if(it.t==='buf'){f.str+=it.v;return `${f.n} grows stronger.`}
  if(it.t==='deb'){P[it.s]+=it.v;C.fresh.push(it.s);return `${f.n} leaves you ${it.s==='weak'?'Weak':'Vulnerable'}.`}
  C.disc.push(mk('doubt'));return `${f.n} plants a Doubt in your discard pile.`}
-function intentHTML(f){const it=f.pat[f.i%f.pat.length],sw='<svg><use href="#ic-sword"/></svg>',sh='<svg><use href="#ic-shield"/></svg>';
+function intentHTML(f){const it=f.pat[f.i%f.pat.length],sw=ico('sword','#ff7a5c'),sh=ico('shield','#7cc8ef');
  if(it.t==='atk')return `<span class="it a">${sw}${eDmg(f,it.v)}${it.x?'×'+it.x:''}</span><small>Attacking</small>`;
  if(it.t==='ab')return `<span class="it a">${sw}${eDmg(f,it.v)}</span><span class="it b">${sh}${it.b+f.add}</span><small>Attack + defend</small>`;
  if(it.t==='blk')return `<span class="it b">${sh}${it.v+f.add}</span><small>Defending</small>`;
- if(it.t==='buf')return `<span class="it u"><svg><use href="#ic-up"/></svg>+${it.v}</span><small>Empowering</small>`;
- if(it.t==='deb')return `<span class="it h"><svg><use href="#ic-hex"/></svg>${it.s==='weak'?'Weak':'Vuln'} ${it.v}</span><small>Hexing you</small>`;
- return `<span class="it h"><svg><use href="#ic-curse"/></svg>Doubt</span><small>Cursing</small>`}
+ if(it.t==='buf')return `<span class="it u">${ico('up','#ffb38a')}+${it.v}</span><small>Empowering</small>`;
+ if(it.t==='deb')return `<span class="it h">${ico('hex','#c9a0ff')}${it.s==='weak'?'Weak':'Vuln'} ${it.v}</span><small>Hexing you</small>`;
+ return `<span class="it h">${ico('curse','#c9a0ff')}Doubt</span><small>Cursing</small>`}
 const ST=[['str','Strength','adds damage to each attack'],['weak','Weak','deals 25% less attack damage'],['vuln','Vulnerable','takes 50% more attack damage'],['poison','Poison','loses this much HP each turn, then it drops by 1'],['thorns','Thorns','attackers take this much damage per hit']];
 const chips=o=>ST.filter(([k])=>o[k]>0).map(([k,n,d])=>`<button class="chip ${k}" data-act="tip" data-v="${n}: ${d}.">${n} ${o[k]}</button>`).join('');
 const bar=(h,m,b)=>`<div class="bar"><i style="width:${Math.max(0,h/m*100)}%"></i><span>${h} / ${m}</span>${b?`<em title="Block">${b}</em>`:''}</div>`;
 function renderBattle(){if(!C)return;renderBar();
  const dis=c=>C.busy||C.plays<=0||CARDS[c.k].t==='cur',multi=alive().length>1;
  const pips=Array.from({length:Math.max(C.plays,C.max)},(_,i)=>`<i class="pip${i<C.plays?'':' off'}"></i>`).join('');
- const foes=C.foes.map((f,i)=>{const dead=f.hp<=0,sel=!dead&&multi&&i===C.tgt;return `<div class="foe${dead?' dead':''}${sel?' sel':''}" ${dead?'':`data-act="tgt" data-v="${i}" role="button" tabindex="0" aria-label="Target ${f.n}"`}><div class="tgt">${sel?'Target':''}</div><div class="intent">${dead?'':intentHTML(f)}</div><svg id="foe${i}" class="sprite" viewBox="0 0 200 190" aria-hidden="true">${SPR[f.k]}</svg><div class="nm">${f.n}${C.kind!=='battle'?` <span class="tag">${C.kind==='elite'?'Elite':'Boss'}</span>`:''}</div>${dead?'<div class="muted">Slain</div>':bar(f.hp,f.max,f.blk)+`<div class="chips">${chips(f)}</div>`}</div>`}).join('');
- const Z=ZONES[zoneOf(G.pos?G.pos.f:0)];SCR.innerHTML=`<section><div class="arena ${C.kind}"><svg class="bgz" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Z.bg}<defs><radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".35" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs><rect width="1000" height="420" fill="url(#vig)"/></svg><div class="side" id="hero"><div class="tgt"></div><div class="intent" style="visibility:hidden"></div><svg id="heroSprite" class="sprite" viewBox="0 0 200 190" aria-hidden="true">${HERO}</svg><div class="nm">The Climber</div>${bar(G.hp,G.max,P.blk)}<div class="chips">${chips(P)}</div></div><div class="foes">${foes}</div></div>
- <div class="tray"><div class="who"><span style="color:${Z.c}">${Z.n}</span> · Turn ${C.turn}${multi?' · click an enemy to target it':''}</div><div class="plays" title="Cards you can still play this turn"><span>Plays left</span>${pips}</div></div>
+ const foes=C.foes.map((f,i)=>{const dead=f.hp<=0,sel=!dead&&multi&&i===C.tgt;return `<div class="foe${dead?' dead':''}${sel?' sel':''}" ${dead?'':`data-act="tgt" data-v="${i}" role="button" tabindex="0" aria-label="Target ${f.n}"`}><div class="tgt">${sel?'Target':''}</div><div class="intent">${dead?'':intentHTML(f)}</div><div class="spw"><img id="foe${i}" class="sprite" src="${PIX['s'+f.k]}" alt=""></div><div class="nm">${f.n}${C.kind!=='battle'?` <span class="tag">${C.kind==='elite'?'Elite':'Boss'}</span>`:''}</div>${dead?'<div class="muted">Slain</div>':bar(f.hp,f.max,f.blk)+`<div class="chips">${chips(f)}</div>`}</div>`}).join('');
+ const Z=ZONES[zoneOf(G.pos?G.pos.f:0)];SCR.innerHTML=`<section><div class="arena ${C.kind}"><img class="bgz" src="${PIX['z'+zoneOf(G.pos?G.pos.f:0)]}" alt=""><div class="side" id="hero"><div class="tgt"></div><div class="intent" style="visibility:hidden"></div><div class="spw"><img id="heroSprite" class="sprite" src="${PIX.hero}" alt=""></div><div class="nm">The Climber</div>${bar(G.hp,G.max,P.blk)}<div class="chips">${chips(P)}</div></div><div class="foes">${foes}</div></div>
+ <div class="tray"><div class="who"><b>${Z.n}</b> · Turn ${C.turn}${multi?' · click an enemy to target it':''}</div><div class="plays" title="Cards you can still play this turn"><span>Plays left</span>${pips}</div></div>
  <div class="hand">${C.hand.map((c,i)=>cardHTML(c,`data-act="play" data-v="${i}" ${dis(c)?'disabled':''}`).replace('<span class="cn">',`<span class="k">${i<9?i+1:''}</span><span class="cn">`)).join('')||'<p class="muted">Your hand is empty.</p>'}</div>
  <div class="bctl"><button class="pilebtn" data-act="pile" data-v="draw">Draw pile ${C.draw.length}</button><button class="btn${C.plays<=0&&!C.busy?' hot':''}" data-act="end" ${C.busy?'disabled':''}>${C.busy?'Enemy turn…':'End turn'}</button><button class="pilebtn" data-act="pile" data-v="disc">Discard ${C.disc.length}</button></div>
  <p class="log">${C.log[C.log.length-1]||''}</p></section>`;
@@ -432,11 +470,11 @@ function winCombat(){C.busy=true;sfx('win');renderBattle();G.kills+=C.foes.lengt
  setTimeout(()=>{C=null;E=null;if(kind==='boss')return victory();ambient();
   const gold=(kind==='elite'?28+R(11):10+R(8)+n*4)+has('coin')*12;G.gold+=gold;const lines=[`+${gold} gold`];
   if(has('herb')){const h=Math.min(6,G.max-G.hp);G.hp+=h;if(h)lines.push(`Healing Herb restores ${h} HP`)}
-  if(kind==='elite'){const r=randomRelic(true);if(r){gain(r);lines.push(`Relic claimed: <b>${RELICS[r].n}</b> — ${RELICS[r].d}`)}else{G.gold+=50;lines.push('+50 bonus gold')}}
+  if(kind==='elite'){const r=randomRelic(true);if(r){gain(r);lines.push(`Relic claimed: ${relIco(r)} <b>${RELICS[r].n}</b> — ${RELICS[r].d}`)}else{G.gold+=50;lines.push('+50 bonus gold')}}
   rewardScreen('Victory',lines)},750)}
 function offer(n){const late=G.pos&&G.pos.f>=8;return shuffle(POOL.slice()).slice(0,n).map(k=>mk(k,late&&Math.random()<.25))}
 function rewardScreen(head,lines){REW=offer(3);renderBar();SCR.innerHTML=`<section class="panel center"><h2>${head}</h2>${lines.length?`<ul class="spoils">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}<h3>Take a card, or keep your deck lean</h3><div class="row">${REW.map((c,i)=>cardHTML(c,`data-act="rew" data-v="${i}"`)).join('')}</div><button class="btn ghost" data-act="tomap">Skip</button></section>`}
-function endScreen(h,p){const s=`${G.kills} foes slain · ${G.relics.length} relics · ${G.deck.length} cards${G.hard?' · Brutal':''}`;clearSave();G=null;C=null;E=null;renderBar();music('ambient',0);SCR.innerHTML=`<section class="title"><div class="tart">${TITLE_ART}</div><div><h1>${h}</h1><p>${p}</p><p class="muted">${s}</p><div class="choices"><button class="btn" data-act="pickdiff">Climb again</button><button class="btn ghost" data-act="title">Title screen</button></div></div></section>`}
+function endScreen(h,p){const s=`${G.kills} foes slain · ${G.relics.length} relics · ${G.deck.length} cards${G.hard?' · Brutal':''}`;clearSave();G=null;C=null;E=null;renderBar();music('ambient',0);SCR.innerHTML=`<section class="title"><div class="tart"><img src="${PIX.title}" alt="A dark tower under a moonlit sky"></div><div><h1>${h}</h1><p>${p}</p><p class="muted">${s}</p><div class="choices"><button class="btn" data-act="pickdiff">Climb again</button><button class="btn ghost" data-act="title">Title screen</button></div></div></section>`}
 function lose(){if(!G||G.dead)return;G.dead=1;sfx('lose');music('');if(C)C.busy=true;const fl=G.pos?G.pos.f+1:1;clearSave();setTimeout(()=>endScreen('You have fallen',`Your climb ends on floor ${fl}. The tower keeps what it takes, and in time it will wear your face on one of its stairs.`),700)}
 function victory(){endScreen('The spire is yours','The Warden’s eye goes dark and the crown clatters across the stone. For the first time in an age, the summit of the Hollow Spire is silent, and you are the only one left standing in it.')}
 
@@ -450,8 +488,8 @@ function shop(){const rs=shuffle(Object.keys(RELICS).filter(k=>!G.relics.include
  G.shop={cards:shuffle(POOL.slice()).slice(0,5).map(k=>({c:mk(k),p:45+R(30)+(CARDS[k].t==='bst'?10:0),sold:0})),relics:rs.slice(0,3).map(k=>({k,p:k==='gauntlet'?165:120+R(40),sold:0})),rm:0};renderShop()}
 function renderShop(){renderBar();const S=G.shop;SCR.innerHTML=`<section class="panel"><div class="shophead">${art('shop')}<div><h2>The Climbers' Market</h2><p>Someone dragged an entire stall up these stairs, and has the scars to prove it. The merchant does not ask where your gold came from. You carry <b style="color:var(--gold)">${G.gold} gold</b>.</p></div></div>
  <h3>Cards</h3><div class="row">${S.cards.map((w,i)=>`<div class="ware">${cardHTML(w.c,'data-static tabindex="-1"')}<button class="btn price" data-act="bc" data-v="${i}" ${w.sold||G.gold<w.p?'disabled':''}>${w.sold?'Sold':w.p+' gold'}</button></div>`).join('')}</div>
- <h3>Relics</h3><div class="rlist">${S.relics.map((w,i)=>`<div class="rrow"><svg class="rg" style="color:${RELICS[w.k].c}"><use href="#ic-gem"/></svg><div><b>${RELICS[w.k].n}</b><p>${RELICS[w.k].d}</p></div><button class="btn price" data-act="br" data-v="${i}" ${w.sold||G.gold<w.p?'disabled':''}>${w.sold?'Sold':w.p+' gold'}</button></div>`).join('')||'<p class="muted">The relic shelf is bare.</p>'}</div>
- <h3>Services</h3><div class="rrow"><svg class="rg" style="color:#c3d0cc"><use href="#ic-book"/></svg><div><b>Card removal</b><p>Strike one card from your deck for good.</p></div><button class="btn price" data-act="rm" ${S.rm||G.gold<75?'disabled':''}>${S.rm?'Used':'75 gold'}</button></div>
+ <h3>Relics</h3><div class="rlist">${S.relics.map((w,i)=>`<div class="rrow"><span class="rg">${relIco(w.k)}</span><div><b>${RELICS[w.k].n}</b><p>${RELICS[w.k].d}</p></div><button class="btn price" data-act="br" data-v="${i}" ${w.sold||G.gold<w.p?'disabled':''}>${w.sold?'Sold':w.p+' gold'}</button></div>`).join('')||'<p class="muted">The relic shelf is bare.</p>'}</div>
+ <h3>Services</h3><div class="rrow"><span class="rg">${ico('book','#c3d0cc')}</span><div><b>Card removal</b><p>Strike one card from your deck for good.</p></div><button class="btn price" data-act="rm" ${S.rm||G.gold<75?'disabled':''}>${S.rm?'Used':'75 gold'}</button></div>
  <div class="leave"><button class="btn ghost" data-act="tomap">Leave the market</button></div></section>`}
 
 /* ---------- mysteries ---------- */
@@ -466,13 +504,13 @@ const RIDDLES=[
 ];
 const RUNES=['M20 4V36M20 12L32 4M20 21L32 13','M10 36V4L30 36V4','M20 4L32 20L20 36L8 20Z','M8 4L32 36M32 4L8 36','M12 4V36M12 4L28 14L12 24','M20 36V4M8 15L20 4L32 15'],RC=['#ff7a5c','#7cc8ef','#f2c14e','#b6ef5f','#c9a0ff','#f1ead8'];
 const rune=r=>`<svg viewBox="0 0 40 40" aria-label="Rune ${r+1}"><path d="${RUNES[r]}" fill="none" stroke="${RC[r]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-function testWin(msg){const r=randomRelic(true);if(r){gain(r);result(`${msg} Inside lies <b>${RELICS[r].n}</b>: ${RELICS[r].d}`)}else{G.gold+=80;result(`${msg} Inside lies a pile of coins: +80 gold.`)}}
+function testWin(msg){const r=randomRelic(true);if(r){gain(r);result(`${msg} Inside lies ${relIco(r)} <b>${RELICS[r].n}</b>: ${RELICS[r].d}`)}else{G.gold+=80;result(`${msg} Inside lies a pile of coins: +80 gold.`)}}
 function testFail(msg,d){G.hp=Math.max(0,G.hp-d);feather();if(G.hp<=0)return lose();result(`${msg} You lose ${d} HP.`)}
 const EV={
  riddle(){const[q,a]=pick(RIDDLES);const o=shuffle(a.map((x,i)=>({x,ok:!i})));scene('The Riddle Door','myst',`A stone face is set into a sealed door, its lips worn smooth by centuries of speaking. It asks: “${q}” Answer truly and the door opens. Answer wrongly and it bites.`,[...o.map(x=>({l:x.x,fn:()=>x.ok?testWin('The face sighs, almost disappointed, and the door swings wide.'):testFail('The stone jaws snap shut on your hand.',8)})),{l:'Walk away',s:'No risk, no reward',fn:showMap}])},
  memory(){scene('Trial of Memory','book','Six runes are carved into a blackened pedestal. A dry voice whispers from nowhere: “Watch. Then repeat.” Pass and a relic is yours. Fail and the runes will burn you.',[{l:'Accept the trial',s:'Five runes. Fail: lose 7 HP',fn:memShow},{l:'Leave',fn:showMap}])},
  wager(){scene("Goblin's Wager",'shop','A goblin perches on a crate of stolen gear, flipping a coin that never seems to land the same way twice. “Forty gold. Heads, take your pick from the crate. Tails, I keep the coin.”',[
-  {l:'Pay 40 gold',s:'50%: win a relic',dis:G.gold<40,fn:()=>{G.gold-=40;if(Math.random()<.5){const r=randomRelic();if(r){gain(r);result(`Heads. You pull out <b>${RELICS[r].n}</b>: ${RELICS[r].d}`)}else{G.gold+=90;result('Heads, but the crate holds only coin: +90 gold.')}}else result('Tails. The goblin grins with too many teeth and pockets your gold.')}},
+  {l:'Pay 40 gold',s:'50%: win a relic',dis:G.gold<40,fn:()=>{G.gold-=40;if(Math.random()<.5){const r=randomRelic();if(r){gain(r);result(`Heads. You pull out ${relIco(r)} <b>${RELICS[r].n}</b>: ${RELICS[r].d}`)}else{G.gold+=90;result('Heads, but the crate holds only coin: +90 gold.')}}else result('Tails. The goblin grins with too many teeth and pockets your gold.')}},
   {l:'Take the crate by force',s:'Fight the goblin and his rats',fn:()=>startCombat(['goblin','rat'],'battle')},{l:'Leave',fn:showMap}])},
  shrine(){scene('Forgotten Shrine','rest','Candles still burn before a faceless statue, though nobody has climbed this high in years. The wax is fresh.',[
   {l:'Pray',s:'Remove a card from your deck',fn:()=>openPicker('Remove a card',()=>true,c=>{removeCard(c);result(`${CARDS[c.k].n} fades from your mind like a forgotten name.`)})},
@@ -557,6 +595,53 @@ document.addEventListener('pointerdown',auInit,true);document.addEventListener('
 document.addEventListener('visibilitychange',()=>{if(AU.ctx)document.hidden?AU.ctx.suspend():AU.ctx.resume()});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='aMus'){AU.set.music=t.checked;auApply();music(AU.want,AU.key);renderBar()}else if(t.id==='aSfx'){AU.set.sfx=t.checked;auApply();renderBar();sfx('coin')}else if(t.id==='aVol'){AU.set.vol=t.value/100;auApply()}});
 
+/* ---------- pixel-art engine: vector art is rasterised small, colour-quantised, edge-shaded and outlined ---------- */
+const PIX={};
+const RELIC_ART={
+ gauntlet:'<rect x="6" y="3" width="3" height="9" fill="#9aa4ac"/><rect x="9" y="2" width="3" height="10" fill="#c8d2da"/><rect x="12" y="2" width="3" height="10" fill="#9aa4ac"/><rect x="15" y="4" width="3" height="8" fill="#c8d2da"/><path d="M5 11h14v6l-3 3H8l-3-3z" fill="#7c8690"/><rect x="6" y="19" width="12" height="4" fill="#d9472f"/><circle cx="12" cy="15" r="2.2" fill="#ff7a5c"/>',
+ crown:'<path d="M3 18h18l-2-11-4 4-3-6-3 6-4-4z" fill="#f2c14e"/><rect x="3" y="18" width="18" height="3" fill="#c8962a"/><circle cx="12" cy="14" r="2" fill="#d9472f"/><circle cx="7" cy="15" r="1.4" fill="#3aa8e8"/><circle cx="17" cy="15" r="1.4" fill="#3aa8e8"/>',
+ hourglass:'<rect x="4" y="2" width="16" height="3" fill="#8a5a32"/><rect x="4" y="19" width="16" height="3" fill="#8a5a32"/><path d="M6 5h12l-5 7 5 7H6l5-7z" fill="#cfe7f0"/><path d="M8 19h8l-4-6z" fill="#f0b060"/><path d="M9 7h6l-3 3z" fill="#f0b060"/>',
+ whetstone:'<path d="M3 14l12-8 6 3-12 9z" fill="#9aa4aa"/><path d="M3 14l6 4v3l-6-4z" fill="#5c6468"/><path d="M9 18l12-9v3L9 21z" fill="#727c82"/><path d="M8 12l7-5" stroke="#f4f8fa" stroke-width="1.6"/>',
+ ironring:'<circle cx="12" cy="14" r="7" fill="none" stroke="#8aa0ac" stroke-width="3.6"/><path d="M9 5l3-3 3 3-3 3z" fill="#7cd0ff"/>',
+ herb:'<path d="M12 22V10" stroke="#4a7a2a" stroke-width="2.4"/><path d="M12 12C6 12 3 7 4 3c6 0 9 3 8 9z" fill="#8be08b"/><path d="M12 16c6 0 9-4 8-9-6 0-9 3-8 9z" fill="#4fb84f"/>',
+ coin:'<circle cx="12" cy="12" r="9.5" fill="#f2c14e"/><circle cx="12" cy="12" r="6.5" fill="#d99a28"/><circle cx="10.3" cy="10.3" r="2" fill="#3fb050"/><circle cx="13.7" cy="10.3" r="2" fill="#3fb050"/><circle cx="10.3" cy="13.7" r="2" fill="#3fb050"/><circle cx="13.7" cy="13.7" r="2" fill="#3fb050"/>',
+ satchel:'<path d="M7 8a5 5 0 0 1 10 0" fill="none" stroke="#6b4426" stroke-width="2.4"/><rect x="4" y="8" width="16" height="14" rx="2" fill="#c8915a"/><path d="M4 8h16v6H4z" fill="#9a6a38"/><rect x="11" y="12" width="2.4" height="4" fill="#f2c14e"/>',
+ brooch:'<path d="M12 1l2 5h-4zM12 23l-2-5h4zM1 12l5-2v4zM23 12l-5 2v-4zM4 4l5 2-3 3zM20 20l-5-2 3-3zM20 4l-2 5-3-3zM4 20l2-5 3 3z" fill="#8fd0a0"/><circle cx="12" cy="12" r="6.5" fill="#3f7a4a"/><circle cx="12" cy="12" r="3.2" fill="#c8f0b0"/>',
+ feather:'<path d="M20 2C10 4 5 11 6 20l3-2c0-6 4-12 11-16z" fill="#ff7a4a"/><path d="M20 2c-2 7-6 12-11 16 6-1 10-7 11-16z" fill="#ffc85c"/><path d="M4 22L15 8" stroke="#7a2a1e" stroke-width="1.6"/>',
+ lantern:'<rect x="10" y="1" width="4" height="3" fill="#6a5a48"/><path d="M6 4h12v3H6z" fill="#6a5a48"/><rect x="7" y="7" width="10" height="11" fill="#1e2a16"/><path d="M12 8c3.5 3 3.5 8 0 9.5-3.5-1.5-3.5-6.5 0-9.5z" fill="#b6ef5f"/><path d="M6 18h12v4H6z" fill="#6a5a48"/><path d="M7 7v11M17 7v11" stroke="#a08a68" stroke-width="1.6"/>',
+ heart:'<path d="M12 22L2 11l5-8h10l5 8z" fill="#d94a6a"/><path d="M7 3l5 8 5-8M2 11h20M12 11v11" stroke="#ff9ab4" stroke-width="1.2" fill="none"/>'
+};
+const TYPEC={atk:'#ff5a3c',def:'#3aa8e8',bst:'#ffb21e',cur:'#b08ad0'};
+const NODEC={battle:'#efe6d2',elite:'#ff8a6a',myst:'#c9a0ff',rest:'#ffb04a',shop:'#f2c14e',boss:'#f2c14e'};
+const ICON_LIST=[['heart','#ff5a4a'],['coin','#f2c14e'],['sword','#ff7a5c'],['shield','#7cc8ef'],['up','#ffb38a'],['hex','#c9a0ff'],['curse','#c9a0ff'],['sound','#efe6d2'],['mute','#efe6d2'],['book','#c3d0cc'],...Object.entries(NODEC)];
+const ico=(id,col)=>`<img class="pi" src="${PIX['i'+id+col]||''}" alt="">`;
+const relIco=k=>`<img class="pi" src="${PIX['r'+k]||''}" alt="">`;
+const symInner=id=>{const s=document.getElementById(id);return s?s.innerHTML:''};
+const VIG='<defs><radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs><rect width="1000" height="420" fill="url(#vig)"/>';
+function loadSvg(svg){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+async function pixelate(inner,vw,vh,w,h,o){o=o||{};
+ const im=await loadSvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${w}" height="${h}" style="color:${o.color||'#000'}">${inner}</svg>`);if(!im)return '';
+ const m=o.bg?0:1,W=w+2*m,H=h+2*m,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(im,m,m,w,h);
+ let id;try{id=x.getImageData(0,0,W,H)}catch(e){return ''}
+ const d=id.data,op=new Uint8Array(W*H),st=o.step||28,sat=o.sat||1.3,q=v=>Math.max(0,Math.min(255,Math.round(v/st)*st));
+ for(let i=0;i<W*H;i++){const p=i*4;if(o.bg||d[p+3]>=(o.th||110)){op[i]=1;const gn=o.gain||1,r=d[p]*gn,g=d[p+1]*gn,b=d[p+2]*gn,l=(r+g+b)/3;d[p]=q(l+(r-l)*sat);d[p+1]=q(l+(g-l)*sat);d[p+2]=q(l+(b-l)*sat);d[p+3]=255}else d[p+3]=0}
+ if(!o.bg){const at=(X,Y)=>X>=0&&Y>=0&&X<W&&Y<H&&op[Y*W+X],mix=(p,t,k)=>{d[p]+=(t-d[p])*k;d[p+1]+=(t-d[p+1])*k;d[p+2]+=(t-d[p+2])*k};
+  for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const i=Y*W+X,p=i*4;
+   if(op[i]){if(!at(X,Y-1)||!at(X-1,Y))mix(p,255,.3);else if(!at(X,Y+1)||!at(X+1,Y))mix(p,0,.32)}
+   else if(at(X-1,Y)||at(X+1,Y)||at(X,Y-1)||at(X,Y+1)){d[p]=26;d[p+1]=14;d[p+2]=20;d[p+3]=255}}}
+ x.putImageData(id,0,0);return cv.toDataURL()}
+const artInner=(ic,col)=>`<rect width="240" height="170" rx="16" fill="#0f2224"/><path d="M0 30h240M0 60h60M180 60h60M0 90h60M180 90h60M0 120h60M180 120h60M30 0v30M90 0v30M150 0v30M210 0v30M30 60v30M210 60v30M30 120v30M210 120v30" stroke="#1d3a38" stroke-width="4"/><path d="M60 170V84a60 60 0 0 1 120 0v86z" fill="#081315"/><path d="M60 170V84a60 60 0 0 1 120 0v86" fill="none" stroke="#3a6a66" stroke-width="10"/><circle cx="120" cy="108" r="40" fill="${col}" opacity=".18"/><g transform="translate(94 82) scale(${52/24})" style="color:${col}">${symInner('ic-'+ic)}</g><rect y="150" width="240" height="20" fill="#2a4644"/>`;
+async function buildPixels(){const jobs=[],add=(k,p)=>jobs.push(p.then(u=>{PIX[k]=u})),noSh=s=>s.split(SH).join('');
+ Object.keys(SPR).forEach(k=>add('s'+k,pixelate(noSh(SPR[k]),200,190,62,59)));
+ add('hero',pixelate(noSh(HERO),200,190,62,59));
+ ZONES.forEach((z,i)=>add('z'+i,pixelate(z.bg+VIG,1000,420,250,105,{bg:1,step:20,sat:1.3,gain:1.45})));
+ add('title',pixelate(TITLE_ART.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,''),400,520,134,174));
+ ['myst','book','shop','rest','drop','elite','boss'].forEach(ic=>add('a'+ic,pixelate(artInner(ic,'#f2c14e'),240,170,120,85)));
+ Object.keys(CARDS).forEach(k=>add('c'+k,pixelate(symInner('c-'+k),24,24,18,18,{color:TYPEC[CARDS[k].t],th:90})));
+ ICON_LIST.forEach(([id,col])=>add('i'+id+col,pixelate(symInner('ic-'+id),24,24,16,16,{color:col,th:90})));
+ Object.keys(RELIC_ART).forEach(k=>add('r'+k,pixelate(RELIC_ART[k],24,24,20,20,{th:90})));
+ await Promise.all(jobs)}
+
 /* ---------- actions ---------- */
 function newRun(hard){clearSave();G={hp:70,max:70,gold:99,deck:[],relics:[],pos:null,visited:[],uid:0,feather:false,kills:0,map:null,shop:null,hard:!!hard};
  for(let i=0;i<5;i++)G.deck.push(mk('strike'));for(let i=0;i<4;i++)G.deck.push(mk('guard'));G.deck.push(mk('rally'));G.map=genMap();showMap()}
@@ -585,7 +670,7 @@ document.addEventListener('keydown',e=>{const open=!$('#modal').hidden;if(open&&
  const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('[data-act]:not(button)')){e.preventDefault();const f=ACT[t.dataset.act];if(f)f(t.dataset.v);return}
  if((e.key==='m'||e.key==='M')&&!(t.matches&&t.matches('input'))){toggleMusic();return}
  if(C&&!C.busy&&!open){if(/^[1-9]$/.test(e.key))playCard(+e.key-1);else if(e.key==='e'||e.key==='E')endTurn()}});
-title();
+SCR.innerHTML='<p class="loading">Carving pixels…</p>';buildPixels().then(title,title);
 }
 
 </script>
