@@ -225,6 +225,11 @@ img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
 @media(max-width:620px){.unit .nm{display:none}.unit .sel .nm,.unit.sel .nm{display:block}.unit .bar{width:62px;height:14px}.unit .bar span{font-size:11px}.unit .bar em{width:20px;height:20px;font-size:11px;left:-10px}.unit .it{font-size:13px}.unit .it .pi{width:14px;height:14px}.unit .intent{padding:2px 5px}.unit .chip{font-size:11px;padding:0 4px}.tag{display:none}}
 .itx{font-style:normal;font-size:12px;font-weight:700;color:#ffd06a}.chip.frail{color:#c9a0ff}.chip.enrage{color:#ff8a6a}.chip.mimicPct{color:#8ad8f0}
 .stage.mini{box-shadow:0 0 0 3px #d07aff,0 5px 0 #0007}
+.ln.w{stroke:#c070ff;stroke-width:5;stroke-dasharray:3 7;filter:drop-shadow(0 0 4px #b05cff)}.ln.w.v{stroke-dasharray:none}
+.wleg{display:inline-block;width:26px;border-top:4px dotted #c070ff;vertical-align:middle}
+.relic.wr{border-color:#b05cff;box-shadow:inset 2px 2px 0 #0006,0 0 0 2px #7a3ac0}
+.eart .esprite{position:absolute;left:50%;bottom:6%;width:26%;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0008)}
+.choice b .pi{width:24px;height:24px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -301,10 +306,10 @@ const CARDS={
  reckless:{n:'Reckless Swing',t:'atk',a:18,b:24,d:v=>`Deal ${dm(v)} damage. Lose 3 HP.`,f:v=>{hit(v);loseHp(3)}},
  pierce:{n:'Piercing Thrust',t:'atk',a:7,b:10,d:v=>`Deal ${dm(v)} damage. Apply 1 Vulnerable.`,f:v=>{hit(v);deb(E,'vuln',1)}},
  cleave:{n:'Cleave',t:'atk',a:5,b:8,d:v=>`Deal ${dm(v,1)} damage to every enemy.`,f:v=>hitAll(v)},
- guard:{n:'Guard',t:'def',a:5,b:8,d:v=>`Gain ${v} Block.`,f:v=>block(v)},
- fortify:{n:'Fortify',t:'def',a:11,b:15,d:v=>`Gain ${v} Block.`,f:v=>block(v)},
- parry:{n:'Parry',t:'def',a:5,b:7,d:v=>`Gain ${v} Block. Deal ${dm(v)} damage.`,f:v=>{block(v);hit(v)}},
- brace:{n:'Brace',t:'def',a:6,b:8,d:v=>`Gain ${v} Block. Draw 1 card.`,f:v=>{block(v);draw(1)}},
+ guard:{n:'Guard',t:'def',a:5,b:8,d:v=>`Gain ${bm(v)} Block.`,f:v=>block(v)},
+ fortify:{n:'Fortify',t:'def',a:11,b:15,d:v=>`Gain ${bm(v)} Block.`,f:v=>block(v)},
+ parry:{n:'Parry',t:'def',a:5,b:7,d:v=>`Gain ${bm(v)} Block. Deal ${dm(v)} damage.`,f:v=>{block(v);hit(v)}},
+ brace:{n:'Brace',t:'def',a:6,b:8,d:v=>`Gain ${bm(v)} Block. Draw 1 card.`,f:v=>{block(v);draw(1)}},
  spiked:{n:'Spiked Mail',t:'def',a:3,b:5,d:v=>`Gain ${v} Thorns for this battle.`,f:v=>{P.thorns+=v}},
  bulwark:{n:'Bulwark',t:'def',a:0,b:5,d:v=>`Double your Block${v?', then gain '+v:''}.`,f:v=>block(P.blk+v)},
  rally:{n:'Rally',t:'bst',a:2,b:3,d:v=>`Gain ${v} Strength.`,f:v=>{gainStr(v)}},
@@ -320,7 +325,7 @@ const CARDS={
 };
 const POOL=Object.keys(CARDS).filter(k=>!['strike','guard','doubt','burn'].includes(k));
 const TN={atk:'Attack',def:'Defense',bst:'Boost',cur:'Curse'};
-function dm(n,all){if(!C||!E||E.hp<=0)return n;let d=Math.max(0,n+P.str);if(P.weak)d=Math.floor(d*.75);if(!all&&E.vuln)d=Math.floor(d*1.5);return d===n?n:`<b class="${d>n?'hi':'lo'}">${d}</b>`}
+function dm(n,all){if(!C||!E||E.hp<=0){const d=Math.max(0,n+ATKMOD());return d===n?n:`<b class="${d>n?'hi':'lo'}">${d}</b>`}let d=Math.max(0,n+P.str+ATKMOD());if(P.weak)d=Math.floor(d*.75);if(!all&&E.vuln)d=Math.floor(d*1.5);return d===n?n:`<b class="${d>n?'hi':'lo'}">${d}</b>`}
 
 /* ---------- relics ---------- */
 const RELICS={
@@ -335,10 +340,20 @@ const RELICS={
  brooch:{n:'Thorn Brooch',c:'#8fd0a0',d:'Start each battle with 3 Thorns.'},
  feather:{n:'Phoenix Feather',c:'#ff8a5c',d:'Once per climb, survive a killing blow at 40% HP.'},
  lantern:{n:'Venom Lantern',c:'#b6ef5f',d:'Every enemy starts each battle with 4 Poison.'},
- heart:{n:'Heart Stone',c:'#ff6a8a',d:'On pickup: +10 max HP and heal 10.'}
+ heart:{n:'Heart Stone',c:'#ff6a8a',d:'On pickup: +10 max HP and heal 10.'},
+ pact:{n:'Blood Pact Blade',w:1,c:'#d9472f',d:'Attack cards deal +3 damage, but defense cards give 2 less Block.'},
+ mirrorshard:{n:"Witch's Mirror Shard",w:1,c:'#a8d8f0',d:'Defense cards give +3 Block, but attack cards deal 2 less damage.'},
+ grimoire:{n:'Hollow Grimoire',w:1,c:'#b05cff',d:'Draw 1 extra card each turn, but attack cards deal 1 less damage.'},
+ tome:{n:'Ravenous Tome',w:1,c:'#a84a4a',d:'Draw 2 extra cards each turn, but you get 1 fewer card play every turn.'},
+ witchglass:{n:'Stolen Moment',w:1,c:'#c070ff',d:'+1 card play every turn, but −8 max HP.'},
+ glassheart:{n:'Glass Heart',w:1,c:'#bfe8f8',d:'+15 max HP, but every hit that gets past your Block deals 1 extra damage.'},
+ purse:{n:'Cursed Coin Purse',w:1,c:'#8a6aa0',d:'Every enemy drops 1 extra coin, but enemies have 15% more HP.'},
+ thorncrown:{n:'Thorned Crown',w:1,c:'#3a7a2a',d:'Start every battle with 2 Strength, but lose 3 HP as it begins.'}
 };
 const has=k=>G&&G.relics.includes(k)?1:0;
-const basePlays=()=>3+has('gauntlet')+has('crown');
+const basePlays=()=>Math.max(1,3+has('gauntlet')+has('crown')+has('witchglass')-has('tome'));
+const ATKMOD=()=>3*has('pact')-has('grimoire')-2*has('mirrorshard'),DEFMOD=()=>3*has('mirrorshard')-2*has('pact');
+const bm=v=>{const d=Math.max(0,v+DEFMOD());return d===v?v:`<b class="${d>v?'hi':'lo'}">${d}</b>`};
 
 /* ---------- enemies ---------- */
 const FOES={
@@ -421,23 +436,23 @@ function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTim
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
 function loadSave(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
-function randomRelic(pref){const av=Object.keys(RELICS).filter(k=>!G.relics.includes(k));if(!av.length)return null;if(pref){const pl=av.filter(k=>['crown','gauntlet','hourglass'].includes(k));if(pl.length&&Math.random()<.45)return pick(pl)}return pick(av)}
-function gain(k){G.relics.push(k);sfx('relic');if(k==='heart'){G.max+=10;G.hp+=10}}
+function randomRelic(pref){const av=Object.keys(RELICS).filter(k=>!G.relics.includes(k)&&!RELICS[k].w);if(!av.length)return null;if(pref){const pl=av.filter(k=>['crown','gauntlet','hourglass'].includes(k));if(pl.length&&Math.random()<.45)return pick(pl)}return pick(av)}
+function gain(k){G.relics.push(k);sfx('relic');if(k==='heart'){G.max+=10;G.hp+=10}if(k==='glassheart'){G.max+=15;G.hp+=15}if(k==='witchglass'){G.max-=8;G.hp=Math.min(G.hp,G.max)}}
 function removeCard(c){G.deck=G.deck.filter(x=>x.u!==c.u)}
 const canUp=c=>!c.up&&CARDS[c.k].t!=='cur';
 function cardHTML(c,attrs){const d=CARDS[c.k],v=c.up?d.b:d.a;return `<button class="card ${d.t}${c.up?' up':''}" ${attrs||''}><span class="cn">${d.n}${c.up?'+':''}</span><span class="ci"><img src="${PIX['c'+c.k]||''}" alt=""></span><span class="ct">${TN[d.t]}${d.x?' · Exhaust':''}</span><span class="cd"><span>${d.d(v)}</span></span></button>`}
-function art(ic){return `<div class="eart"><img class="ebg" src="${sceneURL(zoneOf(G&&G.pos?G.pos.f:0),120,80)}" alt=""><img class="eico" src="${PIX['i'+ic+'#ffd86a']||''}" alt=""></div>`}
+function art(ic){if(ic==='witch')return `<div class="eart"><img class="ebg" src="${sceneURL(zoneOf(G&&G.pos?G.pos.f:0),120,80)}" alt=""><img class="esprite" src="${SPRITE.witch}" alt="The Crossroads Witch"></div>`;return `<div class="eart"><img class="ebg" src="${sceneURL(zoneOf(G&&G.pos?G.pos.f:0),120,80)}" alt=""><img class="eico" src="${PIX['i'+ic+'#ffd86a']||''}" alt=""></div>`}
 
 /* ---------- top bar ---------- */
 function renderBar(){const b=$('#bar');if(!G){b.hidden=true;return}b.hidden=false;const fl=G.pos?G.pos.f+1:0;
- b.innerHTML=`<span class="brand">Hollow Spire</span><span class="stat hp" title="Health">${ico('heart','#ff5a4a')}${G.hp}/${G.max}</span><span class="stat gold" title="Coins">${ico('coin','#f2c14e')}${G.gold}</span><span class="stat">Floor ${G.act+1} · Level ${fl}/15</span><span class="stat" title="Cards you may play each turn">${basePlays()} plays/turn</span>${G.hard?'<span class="stat" style="color:#ff8a6a">Brutal</span>':''}<button class="stat" data-act="deck">Deck ${G.deck.length}</button><button class="stat" data-act="audio" aria-label="Sound settings">${ico(AU.set.music||AU.set.sfx?'sound':'mute','#efe6d2')}Sound</button><span class="relics" aria-label="Your relics">${G.relics.length?G.relics.map(k=>`<button class="relic" data-act="relic" data-v="${k}" title="${RELICS[k].n}: ${RELICS[k].d}" aria-label="${RELICS[k].n}: ${RELICS[k].d}">${relIco(k)}</button>`).join(''):'<span class="norel">No relics yet</span>'}</span>`}
+ b.innerHTML=`<span class="brand">Hollow Spire</span><span class="stat hp" title="Health">${ico('heart','#ff5a4a')}${G.hp}/${G.max}</span><span class="stat gold" title="Coins">${ico('coin','#f2c14e')}${G.gold}</span><span class="stat">Floor ${G.act+1} · Level ${fl}/15</span><span class="stat" title="Cards you may play each turn">${basePlays()} plays/turn</span>${G.hard?'<span class="stat" style="color:#ff8a6a">Brutal</span>':''}<button class="stat" data-act="deck">Deck ${G.deck.length}</button><button class="stat" data-act="audio" aria-label="Sound settings">${ico(AU.set.music||AU.set.sfx?'sound':'mute','#efe6d2')}Sound</button><span class="relics" aria-label="Your relics">${G.relics.length?G.relics.map(k=>`<button class="relic${RELICS[k].w?' wr':''}" data-act="relic" data-v="${k}" title="${RELICS[k].n}: ${RELICS[k].d}" aria-label="${RELICS[k].n}: ${RELICS[k].d}">${relIco(k)}</button>`).join(''):'<span class="norel">No relics yet</span>'}</span>`}
 
 /* ---------- title & help ---------- */
 const TITLE_ART=`<svg viewBox="0 0 400 520" role="img" aria-label="A dark tower under a moonlit sky"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081214"/><stop offset=".7" stop-color="#16393a"/><stop offset="1" stop-color="#2d5a52"/></linearGradient><linearGradient id="tw" x1="0" x2="1"><stop offset="0" stop-color="#0a1719"/><stop offset=".55" stop-color="#21413f"/><stop offset="1" stop-color="#0a1719"/></linearGradient></defs><rect width="400" height="520" rx="24" fill="url(#sky)"/><circle cx="310" cy="86" r="38" fill="#f1ead8"/><circle cx="326" cy="76" r="34" fill="#0b1719"/><g fill="#f1ead8"><circle cx="60" cy="60" r="1.6"/><circle cx="120" cy="110" r="1.2"/><circle cx="240" cy="40" r="1.4"/><circle cx="350" cy="170" r="1.2"/><circle cx="40" cy="190" r="1.4"/><circle cx="270" cy="140" r="1"/></g><path d="M0 440L80 380l70 50 90-60 90 50 70-30v130H0z" fill="#0f2426"/><path d="M140 472L156 122h88l16 350z" fill="url(#tw)"/><path d="M146 124L200 24l54 100z" fill="#11262a"/><path d="M200 24V6" stroke="#a7b8b3" stroke-width="2"/><path d="M200 6h24l-6 6 6 6h-24z" fill="#d9472f"/><g fill="#f2c14e"><rect x="190" y="150" width="20" height="30" rx="10"/><rect x="168" y="222" width="16" height="26" rx="8" opacity=".8"/><rect x="214" y="272" width="16" height="26" rx="8"/><rect x="184" y="336" width="18" height="28" rx="9" opacity=".7"/><rect x="214" y="400" width="16" height="26" rx="8" opacity=".9"/></g><path d="M118 478Q300 450 236 392 124 352 202 300 292 252 192 212 126 180 200 132" fill="none" stroke="#f2c14e" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M0 468Q200 448 400 468v52H0z" fill="#0a1719"/><circle cx="118" cy="466" r="6" fill="#f1ead8"/><g transform="rotate(-14 70 250)"><rect x="40" y="214" width="56" height="78" rx="6" fill="#efe6d2"/><rect x="40" y="214" width="56" height="16" rx="6" fill="#d9472f"/></g><g transform="rotate(12 340 300)"><rect x="312" y="262" width="56" height="78" rx="6" fill="#efe6d2"/><rect x="312" y="262" width="56" height="16" rx="6" fill="#2f8fc2"/></g><g transform="rotate(18 330 200)"><rect x="310" y="176" width="42" height="58" rx="5" fill="#efe6d2"/><rect x="310" y="176" width="42" height="12" rx="5" fill="#d9951f"/></g></svg>`;
 function title(){G=null;C=null;renderBar();const sv=loadSave();
  SCR.innerHTML=`<section class="title"><div class="tart"><img src="${titleURL()}" alt="A dark tower under a moonlit sky"></div><div><h1>Hollow Spire</h1><p>Nobody who climbs the Hollow Spire comes down the same, if they come down at all. Three floors of stone, ice and starlight, fifteen levels each, stand between you and whatever rules the summit.</p><p>Chart your own route, shape a deck of steel and nerve, and claim the relics that turn a desperate climber into something the tower should fear.</p><div class="choices">${sv?`<button class="btn" data-act="cont">Continue climb</button>`:''}<button class="btn ${sv?'ghost':''}" data-act="pickdiff">New climb</button><button class="btn ghost" data-act="help">How to play</button><button class="btn ghost" data-act="audio">Sound</button></div></div></section>`;music('ambient',0)}
 function pickDiff(){scene('Choose your trial','boss','The gate grinds open. How hard do you want the tower to fight back?',[{l:'Standard',s:'A fair, demanding climb',fn:()=>newRun(false)},{l:'Brutal',s:'Enemies have 20% more HP and hit 1 harder',fn:()=>newRun(true)},{l:'Back',fn:title}])}
-function help(){scene('How to play','myst',`<ul class="rules"><li><b>Climb.</b> The tower has three floors of 15 levels each. On the map, choose a glowing room; paths only lead upward, so plan ahead. Every floor has a miniboss on level 8 and a boss at the top.</li><li><b>Coins.</b> You start with none. Every enemy you kill drops 1 coin (elites 3, minibosses 6, bosses 10), and winning a battle pays 1 more. Spend them at shops.</li><li><b>Rooms.</b> Battles pay coins and a card. Elites and minibosses hit hard but always drop a relic. Mysteries hold events and tests that can win relics. Campfires heal or upgrade a card. Shops sell cards, relics and card removal.</li><li><b>The play limit.</b> Each turn you draw 5 cards but may only play a few of them, shown as gold pips. You start at 3. Relics such as the Tempo Gauntlet and Crown of Haste raise it permanently; Focus and Adrenaline add plays for a single turn.</li><li><b>Cards.</b> Red attacks deal damage. Blue defense cards give Block, which absorbs damage until your next turn. Gold boosts build Strength, draw cards or cripple the enemy. Damage on cards updates live: green means boosted, red means reduced.</li><li><b>Targeting.</b> When you face several enemies, click one to target it. Cleave hits them all.</li><li><b>Watch out for.</b> Mimics copy each card you play at reduced power. Some foes steal coins, drain your health, shatter your Block, slow you (fewer plays next turn), summon allies, split when killed, explode, rewind their wounds or shuffle Burns into your deck.</li><li><b>Intent.</b> The icon above each enemy shows exactly what it will do next turn.</li><li><b>Statuses.</b> Strength adds damage. Weak deals 25% less. Vulnerable takes 50% more. Poison deals damage each turn, then fades by 1. Thorns hurt attackers.</li><li><b>Keys.</b> 1–9 play cards, E ends your turn, M toggles music.</li></ul>`,[{l:'Back',fn:title}])}
+function help(){scene('How to play','myst',`<ul class="rules"><li><b>Climb.</b> The tower has three floors of 15 levels each. On the map, choose a glowing room; paths only lead upward, so plan ahead. Every floor has a miniboss on level 8 and a boss at the top.</li><li><b>Coins.</b> You start with none. Every enemy you kill drops 1 coin (elites 3, minibosses 6, bosses 10), and winning a battle pays 1 more. Spend them at shops.</li><li><b>The Crossroads Witch.</b> Walking a purple dotted path on the map summons her. She offers double-edged relics: a strong bonus with a real cost. Take one or refuse.</li><li><b>Rooms.</b> Battles pay coins and a card. Elites and minibosses hit hard but always drop a relic. Mysteries hold events and tests that can win relics. Campfires heal or upgrade a card. Shops sell cards, relics and card removal.</li><li><b>The play limit.</b> Each turn you draw 5 cards but may only play a few of them, shown as gold pips. You start at 3. Relics such as the Tempo Gauntlet and Crown of Haste raise it permanently; Focus and Adrenaline add plays for a single turn.</li><li><b>Cards.</b> Red attacks deal damage. Blue defense cards give Block, which absorbs damage until your next turn. Gold boosts build Strength, draw cards or cripple the enemy. Damage on cards updates live: green means boosted, red means reduced.</li><li><b>Targeting.</b> When you face several enemies, click one to target it. Cleave hits them all.</li><li><b>Watch out for.</b> Mimics copy each card you play at reduced power. Some foes steal coins, drain your health, shatter your Block, slow you (fewer plays next turn), summon allies, split when killed, explode, rewind their wounds or shuffle Burns into your deck.</li><li><b>Intent.</b> The icon above each enemy shows exactly what it will do next turn.</li><li><b>Statuses.</b> Strength adds damage. Weak deals 25% less. Vulnerable takes 50% more. Poison deals damage each turn, then fades by 1. Thorns hurt attackers.</li><li><b>Keys.</b> 1–9 play cards, E ends your turn, M toggles music.</li></ul>`,[{l:'Back',fn:title}])}
 
 /* ---------- map ---------- */
 function genMap(){const F=14,CO=7,M=[];for(let f=0;f<F;f++)M.push(Array(CO).fill(null));
@@ -455,6 +470,7 @@ function genMap(){const F=14,CO=7,M=[];for(let f=0;f<F;f++)M.push(Array(CO).fill
  const all=[];M.forEach((row,f)=>row.forEach(n=>{if(n){n.t=f===0?'battle':f===F-1||f===6?'rest':f===7?'mini':roll(f);all.push(n)}}));
  /* no elite straight after another elite, and never only elites ahead */
  for(let f=0;f<F-1;f++)for(const a of M[f]){if(!a)continue;const kids=a.nx.map(c=>M[f+1][c]);if(a.t==='elite')kids.forEach(k=>{if(k.t==='elite')k.t=pick(['battle','myst'])});if(kids.length&&kids.every(k=>k.t==='elite'))pick(kids).t='battle'}
+ const ed=[];for(let f=1;f<12;f++)for(const a of M[f])if(a)for(const c2 of a.nx)ed.push([a,c2]);shuffle(ed).slice(0,3+R(2)).forEach(([a,c2])=>{(a.wx=a.wx||[]).push(c2)});
  if(!all.some(n=>n.t==='shop')){const mid=all.filter(n=>n.f>=4&&n.f<=9&&n.t!=='mini'&&n.t!=='rest');if(mid.length)pick(mid).t='shop'}
  return M}
 const LBL={battle:'Battle',elite:'Elite',mini:'Miniboss',myst:'Mystery',rest:'Campfire',shop:'Shop',boss:'Boss'};
@@ -464,16 +480,20 @@ function reachable(){if(!G.pos)return G.map[0].filter(Boolean).map(n=>n.f+','+n.
 function showMap(){C=null;E=null;G.shop=null;save();renderBar();ambient();
  const re=reachable(),vis=G.visited,cur=G.pos?G.pos.f+','+G.pos.c:'';let ln='',nd='';
  const nodeSVG=(f,c,t,r)=>{const id=f+','+c,cls=id===cur?'cur':vis.includes(id)?'done':re.includes(id)?'go':'';const go=cls==='go';return `<g class="node t-${t} ${cls}" transform="translate(${mx(f,c)} ${my(f)})" ${go?`data-act="go" data-v="${id}" tabindex="0" role="button" aria-label="${LBL[t]} on level ${f+1}"`:''}><rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" rx="5"/><image href="${PIX['i'+t+NODEC[t]]}" x="${-r*.66}" y="${-r*.66}" width="${r*1.32}" height="${r*1.32}" style="image-rendering:pixelated"/></g>`};
- G.map.forEach((row,f)=>row.forEach(n=>{if(!n)return;const tg=f===13?[[14,3]]:n.nx.map(c=>[f+1,c]);tg.forEach(([f2,c2])=>{const v=vis.includes(f+','+n.c)&&vis.includes(f2+','+c2);ln+=`<line class="ln${v?' v':''}" x1="${mx(f,n.c)}" y1="${my(f)}" x2="${mx(f2,c2)}" y2="${my(f2)}"/>`});nd+=nodeSVG(f,n.c,n.t,26)}));
+ G.map.forEach((row,f)=>row.forEach(n=>{if(!n)return;const tg=f===13?[[14,3]]:n.nx.map(c=>[f+1,c]);tg.forEach(([f2,c2])=>{const v=vis.includes(f+','+n.c)&&vis.includes(f2+','+c2),w=f2<14&&(n.wx||[]).includes(c2);ln+=`<line class="ln${v?' v':''}${w?' w':''}" x1="${mx(f,n.c)}" y1="${my(f)}" x2="${mx(f2,c2)}" y2="${my(f2)}"/>`});nd+=nodeSVG(f,n.c,n.t,26)}));
  nd+=nodeSVG(14,3,'boss',40);
  let cren='';for(let x=40;x<660;x+=62)cren+=`<rect x="${x}" y="40" width="36" height="32" fill="${ACTS[G.act].map[2]}"/>`;
  let win='';for(let f=0;f<14;f+=2)win+=`<rect x="630" y="${my(f+1)-40}" width="14" height="26" rx="7" fill="#f2c14e" opacity=".35"/>`;
  const bg=`<defs><pattern id="brick" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="${ACTS[G.act].map[0]}"/><path d="M0 20H80M0 40H80M40 0V20M0 20V40M80 20V40" stroke="${ACTS[G.act].map[1]}" stroke-width="3"/></pattern></defs><rect x="40" y="70" width="620" height="${MH-70}" fill="url(#brick)"/><rect x="40" y="70" width="22" height="${MH-70}" fill="#000" opacity=".35"/><rect x="638" y="70" width="22" height="${MH-70}" fill="#000" opacity=".35"/>${cren}<rect x="40" y="70" width="620" height="10" fill="${ACTS[G.act].map[2]}"/>${win}${ACTS[G.act].z.map(([to,zi],i,arr)=>{const z=ZONES[zi],lo=i?arr[i-1][0]+1:0,y1=i===arr.length-1?70:my(to)-MG/2,y2=lo===0?MH-40:my(lo)+MG/2;return `<rect x="62" y="${y1}" width="576" height="${y2-y1}" fill="${z.c}" opacity=".05"/><path d="M62 ${y2}H638" stroke="${z.c}" stroke-opacity=".25" stroke-width="2" stroke-dasharray="6 8"/><text transform="translate(54 ${(y1+y2)/2}) rotate(-90)" text-anchor="middle" fill="${z.c}" font-size="15" font-weight="800" opacity=".85" font-family="Pixelify Sans,sans-serif">${z.n}</text>`}).join('')}<circle cx="350" cy="${my(14)}" r="70" fill="#f2c14e" opacity=".08"/><rect x="0" y="${MH-40}" width="${MW}" height="40" fill="#0a1719"/>`;
  const fl=G.pos?G.pos.f+2:1;
- SCR.innerHTML=`<div class="maphead"><div><h2>Floor ${G.act+1}: ${ACTS[G.act].n}</h2><p class="muted">${fl<=15?`Level ${fl} of 15. Choose a glowing room.${fl<=8?' A miniboss guards level 8.':''}`:''}</p></div><p class="muted">${G.deck.length} cards · ${basePlays()} plays per turn · ${G.relics.length} relics</p></div><div class="mapwrap" id="mapwrap"><svg id="mapsvg" viewBox="0 0 ${MW} ${MH}" role="group" aria-label="Tower map">${bg}${ln}${nd}</svg></div><div class="legend">${Object.keys(LBL).map(k=>`<span>${ico(k,NODEC[k])}${LBL[k]}</span>`).join('')}</div>`;
+ SCR.innerHTML=`<div class="maphead"><div><h2>Floor ${G.act+1}: ${ACTS[G.act].n}</h2><p class="muted">${fl<=15?`Level ${fl} of 15. Choose a glowing room.${fl<=8?' A miniboss guards level 8.':''} Purple dotted paths summon the Crossroads Witch.`:''}</p></div><p class="muted">${G.deck.length} cards · ${basePlays()} plays per turn · ${G.relics.length} relics</p></div><div class="mapwrap" id="mapwrap"><svg id="mapsvg" viewBox="0 0 ${MW} ${MH}" role="group" aria-label="Tower map">${bg}${ln}${nd}</svg></div><div class="legend">${Object.keys(LBL).map(k=>`<span>${ico(k,NODEC[k])}${LBL[k]}</span>`).join('')}<span><i class="wleg"></i>Witch's path</span></div>`;
  requestAnimationFrame(()=>{const w=$('#mapwrap'),s=$('#mapsvg');if(!w||!s)return;const k=s.clientWidth/MW;w.scrollTop=my(Math.min(fl-1,14))*k-w.clientHeight*.6})}
-function go(f,c){sfx('step');G.pos={f,c};G.visited.push(f+','+c);const t=f===14?'boss':G.map[f][c].t,A=ACTS[G.act];
- if(t==='battle')startCombat(encounter(),'battle');else if(t==='elite')startCombat(pick(A.elite).slice(),'elite');else if(t==='mini')startCombat(A.mini.slice(),'mini');else if(t==='boss')startCombat(A.boss.slice(),'boss');else if(t==='myst')mystery();else if(t==='rest')rest();else if(t==='shop')shop()}
+function go(f,c){sfx('step');const pv=G.pos,wt=pv&&pv.f<13&&(G.map[pv.f][pv.c].wx||[]).includes(c);G.pos={f,c};G.visited.push(f+','+c);const t=f===14?'boss':G.map[f][c].t,A=ACTS[G.act];
+ const enter=()=>{if(t==='battle')startCombat(encounter(),'battle');else if(t==='elite')startCombat(pick(A.elite).slice(),'elite');else if(t==='mini')startCombat(A.mini.slice(),'mini');else if(t==='boss')startCombat(A.boss.slice(),'boss');else if(t==='myst')mystery();else if(t==='rest')rest();else if(t==='shop')shop()};
+ if(wt)return witch(enter);enter()}
+function witch(next){const av=shuffle(Object.keys(RELICS).filter(k=>RELICS[k].w&&!G.relics.includes(k))).slice(0,3);music('ambient',-6);
+ if(!av.length)return scene('The Crossroads Witch','witch','The witch looks you over and shrugs. “You already carry every gift I have.” The smoke takes her.',[{l:'Walk on',fn:next}]);
+ scene('The Crossroads Witch','witch','Purple smoke curls across the path, and a woman in a tall hat steps out of it as if she had always been standing there. “Every gift has a price, climber. Choose one, or walk on.”',[...av.map(k=>({l:`${relIco(k)} ${RELICS[k].n}`,s:RELICS[k].d,fn:()=>{gain(k);scene('The Crossroads Witch','witch',`She presses ${relIco(k)} <b>${RELICS[k].n}</b> into your hand and is gone before you can blink. ${RELICS[k].d}`,[{l:'Walk on',fn:next}])}})),{l:'Refuse her',s:'Nothing gained, nothing lost',fn:()=>scene('The Crossroads Witch','witch','She laughs, and the smoke takes her. The path ahead is quiet again.',[{l:'Walk on',fn:next}])}])}
 function encounter(){const f=G.pos?G.pos.f:0,A=ACTS[G.act];const g=pick((f<4?A.early:A.late).filter(x=>x.join()!==G.lastFoe));G.lastFoe=g.join();return g.slice()}
 
 /* ---------- combat ---------- */
@@ -481,32 +501,32 @@ function log(t){C.log.push(t)}
 const alive=()=>C.foes.filter(f=>f.hp>0);
 function setE(){if(!C.foes[C.tgt]||C.foes[C.tgt].hp<=0)C.tgt=C.foes.findIndex(f=>f.hp>0);E=C.foes[C.tgt]||null}
 const COIN={n:1,e:3,m:6,b:10};
-function mkFoe(k,fl,n,i){const f=FOES[k],a=G.act||0,big=f.boss||f.mini,eff=fl+8*a,sc=(big?1:1+eff*.06)*(n>1&&!f.sm&&!big?.8:1)*(G.hard?1.2:1),hp=Math.round((f.hp[0]+R(f.hp[1]-f.hp[0]+1))*sc);
+function mkFoe(k,fl,n,i){const f=FOES[k],a=G.act||0,big=f.boss||f.mini,eff=fl+8*a,sc=(big?1:1+eff*.06)*(1+.15*has('purse'))*(n>1&&!f.sm&&!big?.8:1)*(G.hard?1.2:1),hp=Math.round((f.hp[0]+R(f.hp[1]-f.hp[0]+1))*sc);
  return {k,n:f.n,hp,max:hp,blk:0,str:0,weak:0,vuln:0,poison:has('lantern')*4,add:(big?2*a:Math.floor(eff/3))+(G.hard?1:0),pat:f.p,i:(f.el||big||f.fix)?0:R(f.p.length),id:i,
   cls:f.boss?'b':f.mini?'m':f.el?'e':'n',mimic:f.mimic||0,mimicPct:f.mimic?Math.round(f.mimic*100):0,enrage:f.enrage||0,thorns:f.thorns||0,split:f.split||'',lost:0,stolen:0}}
 function startCombat(keys,kind){const fl=G.pos?G.pos.f:0;
  C={kind,foes:keys.map((k,i)=>mkFoe(k,fl,keys.length,i)),tgt:0,draw:shuffle(G.deck.slice()),disc:[],hand:[],exh:[],plays:0,max:0,turn:0,played:0,busy:false,fx:[],sh:new Set(),log:[],fresh:[],coins:0,echo:null};
  P={blk:0,str:0,weak:0,vuln:0,thorns:0,frail:0};setE();music(kind==='boss'?'boss':kind==='battle'?'battle':'elite');
- if(has('whetstone'))P.str+=1;if(has('brooch'))P.thorns+=3;
+ if(has('whetstone'))P.str+=1;if(has('brooch'))P.thorns+=3;if(has('thorncrown')){P.str+=2;G.hp=Math.max(1,G.hp-3)}
  const names=C.foes.map(f=>f.n);log(names.length>1?`${names.length} enemies close in: ${names.join(', ')}.`:`${names[0]} bars your way.`);startTurn()}
-function startTurn(){C.turn++;P.blk=0;if(C.turn===1&&has('ironring'))P.blk=8;C.max=Math.max(1,basePlays()+(C.turn===1&&has('hourglass')?2:0)-P.frail);if(P.frail)log(`Time drags around you: only ${C.max} play${C.max>1?'s':''} this turn.`);P.frail=0;C.plays=C.max;C.played=0;draw(5+has('satchel'));C.busy=false;renderBattle()}
+function startTurn(){C.turn++;P.blk=0;if(C.turn===1&&has('ironring'))P.blk=8;C.max=Math.max(1,basePlays()+(C.turn===1&&has('hourglass')?2:0)-P.frail);if(P.frail)log(`Time drags around you: only ${C.max} play${C.max>1?'s':''} this turn.`);P.frail=0;C.plays=C.max;C.played=0;draw(5+has('satchel')+has('grimoire')+2*has('tome'));C.busy=false;renderBattle()}
 function draw(n){for(let i=0;i<n;i++){if(!C.draw.length){if(!C.disc.length)return;C.draw=shuffle(C.disc);C.disc=[]}if(C.hand.length>=10)return;C.hand.push(C.draw.pop())}}
-function dealTo(f,base){let d=Math.max(0,base+P.str);if(P.weak)d=Math.floor(d*.75);if(f.vuln)d=Math.floor(d*1.5);if(C.echo)C.echo.dmg+=d;const b=Math.min(f.blk,d);f.blk-=b;d-=b;f.hp=Math.max(0,f.hp-d);f.lost+=d;C.fx.push({w:f.id,t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add(f.id);sfx(d?'hit':'block');
+function dealTo(f,base){let d=Math.max(0,base+P.str+(C.echo?ATKMOD():0));if(P.weak)d=Math.floor(d*.75);if(f.vuln)d=Math.floor(d*1.5);if(C.echo)C.echo.dmg+=d;const b=Math.min(f.blk,d);f.blk-=b;d-=b;f.hp=Math.max(0,f.hp-d);f.lost+=d;C.fx.push({w:f.id,t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add(f.id);sfx(d?'hit':'block');
  if(d&&f.enrage&&f.hp>0){f.str+=f.enrage;C.fx.push({w:f.id,t:'Enraged!',c:'info'})}
  if(f.thorns&&G.hp>0)hurt(f.thorns)}
 function hit(v){if(E&&E.hp>0)dealTo(E,v)}
 function hitAll(v){alive().forEach(f=>dealTo(f,v))}
 function deb(t,s,v){if(!t)return;t[s]+=v;if(C.echo)C.echo[s]+=v}
 function gainStr(v){P.str+=v;if(C.echo)C.echo.str+=v}
-function block(v){P.blk+=v;if(C&&C.echo)C.echo.blk+=v;sfx('block');C.fx.push({w:'h',t:'+'+v+' Block',c:'blk'})}
+function block(v){v=Math.max(0,v+DEFMOD());P.blk+=v;if(C&&C.echo)C.echo.blk+=v;sfx('block');C.fx.push({w:'h',t:'+'+v+' Block',c:'blk'})}
 function heal(v){const h=Math.min(v,G.max-G.hp);G.hp+=h;sfx('heal');if(C){if(C.echo)C.echo.heal+=h;C.fx.push({w:'h',t:'+'+h+' HP',c:'heal'})}}
 function loseHp(v){sfx('hurt');G.hp=Math.max(0,G.hp-v);C.fx.push({w:'h',t:'-'+v,c:'dmg'});C.sh.add('h');feather()}
 function feather(){if(G.hp<=0&&has('feather')&&!G.feather){G.feather=true;G.hp=Math.round(G.max*.4);toast('The Phoenix Feather blazes and you rise again!')}}
 function eDmg(f,v){let d=Math.max(0,v+f.add+f.str);if(f.weak)d=Math.floor(d*.75);if(P.vuln)d=Math.floor(d*1.5);return d}
-function hurt(d){const b=Math.min(P.blk,d);P.blk-=b;d-=b;G.hp=Math.max(0,G.hp-d);C.fx.push({w:'h',t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add('h');sfx(d?'hurt':'block');feather();return d}
+function hurt(d){const b=Math.min(P.blk,d);P.blk-=b;d-=b;if(d>0&&has('glassheart'))d+=1;G.hp=Math.max(0,G.hp-d);C.fx.push({w:'h',t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add('h');sfx(d?'hurt':'block');feather();return d}
 function spawn(k,prefer,fresh){const fl=G.pos?G.pos.f:0;let i=prefer>=0&&C.foes[prefer]&&C.foes[prefer].hp<=0?prefer:C.foes.findIndex(f=>f.hp<=0&&f.slain);if(i<0){if(C.foes.length>=3)return false;i=C.foes.length}const nf=mkFoe(k,fl,2,i);nf.i=0;nf.fresh=fresh?1:0;if(!fresh){nf.max=nf.hp=Math.max(4,Math.round(nf.hp*.6))}C.foes[i]=nf;return true}
 function reap(){for(const f of C.foes){if(f.hp>0||f.slain)continue;f.slain=1;G.kills++;
- if(!f.self){const c=COIN[f.cls]+f.stolen;G.gold+=c;C.coins+=c;C.fx.push({w:f.id,t:'+'+c+' coin'+(c>1?'s':''),c:'info'});sfx('coin');log(`${f.n} falls${f.stolen?' and drops the coins it stole':''}.`)}
+ if(!f.self){const c=COIN[f.cls]+f.stolen+has('purse');G.gold+=c;C.coins+=c;C.fx.push({w:f.id,t:'+'+c+' coin'+(c>1?'s':''),c:'info'});sfx('coin');log(`${f.n} falls${f.stolen?' and drops the coins it stole':''}.`)}
  if(f.split){spawn(f.split,f.id,1);spawn(f.split,-1,1);log(`${f.n} splits into Voidlings!`)}}}
 function echoes(){const e=C.echo;C.echo=null;if(!e)return;for(const f of alive()){if(!f.mimic)continue;const s=v=>Math.max(1,Math.round(v*f.mimic)),did=[];
  if(e.dmg&&G.hp>0){hurt(s(e.dmg));did.push(`hits back for ${s(e.dmg)}`)}
@@ -607,7 +627,7 @@ const result=text=>scene(SC.t,SC.a,text,[{l:'Continue climbing',fn:showMap}]);
 function rest(){const h=Math.round(G.max*.3);scene('Campfire','rest','A dry landing, a few charred logs, and a draught from somewhere above that keeps the flame alive. You have time for one thing before the tower notices you have stopped.',[
  {l:'Rest',s:`Heal ${Math.min(h,G.max-G.hp)} HP`,fn:()=>{G.hp=Math.min(G.max,G.hp+h);result('You sleep in fits, one hand on your blade. It is enough.')}},
  {l:'Hone',s:'Upgrade a card',dis:!G.deck.some(canUp),fn:()=>openPicker('Upgrade a card',canUp,c=>{c.up=true;result(`You drill the motion until it is instinct. ${CARDS[c.k].n} is now ${CARDS[c.k].n}+.`)})}])}
-function shop(){const rs=shuffle(Object.keys(RELICS).filter(k=>!G.relics.includes(k)&&k!=='crown'&&k!=='gauntlet'));if(!G.relics.includes('gauntlet'))rs.unshift('gauntlet');
+function shop(){const rs=shuffle(Object.keys(RELICS).filter(k=>!G.relics.includes(k)&&k!=='crown'&&k!=='gauntlet'&&!RELICS[k].w));if(!G.relics.includes('gauntlet'))rs.unshift('gauntlet');
  G.shop={cards:shuffle(POOL.slice()).slice(0,5).map(k=>({c:mk(k),p:3+R(3)+(CARDS[k].t==='bst'?1:0),sold:0})),relics:rs.slice(0,3).map(k=>({k,p:k==='gauntlet'?12:9+R(4),sold:0})),rm:0};renderShop()}
 function renderShop(){renderBar();const S=G.shop;SCR.innerHTML=`<section class="panel"><div class="shophead">${art('shop')}<div><h2>The Climbers' Market</h2><p>Someone dragged an entire stall up these stairs, and has the scars to prove it. The merchant does not ask where your coins came from. You carry ${ico('coin','#f2c14e')} <b style="color:var(--gold)">${G.gold} coin${G.gold===1?'':'s'}</b>.</p></div></div>
  <h3>Cards</h3><div class="row">${S.cards.map((w,i)=>`<div class="ware">${cardHTML(w.c,'data-static tabindex="-1"')}<button class="btn price" data-act="bc" data-v="${i}" ${w.sold||G.gold<w.p?'disabled':''}>${w.sold?'Sold':w.p+' coins'}</button></div>`).join('')}</div>
@@ -732,6 +752,14 @@ const RELIC_ART={
  brooch:'<path d="M12 1l2 5h-4zM12 23l-2-5h4zM1 12l5-2v4zM23 12l-5 2v-4zM4 4l5 2-3 3zM20 20l-5-2 3-3zM20 4l-2 5-3-3zM4 20l2-5 3 3z" fill="#8fd0a0"/><circle cx="12" cy="12" r="6.5" fill="#3f7a4a"/><circle cx="12" cy="12" r="3.2" fill="#c8f0b0"/>',
  feather:'<path d="M20 2C10 4 5 11 6 20l3-2c0-6 4-12 11-16z" fill="#ff7a4a"/><path d="M20 2c-2 7-6 12-11 16 6-1 10-7 11-16z" fill="#ffc85c"/><path d="M4 22L15 8" stroke="#7a2a1e" stroke-width="1.6"/>',
  lantern:'<rect x="10" y="1" width="4" height="3" fill="#6a5a48"/><path d="M6 4h12v3H6z" fill="#6a5a48"/><rect x="7" y="7" width="10" height="11" fill="#1e2a16"/><path d="M12 8c3.5 3 3.5 8 0 9.5-3.5-1.5-3.5-6.5 0-9.5z" fill="#b6ef5f"/><path d="M6 18h12v4H6z" fill="#6a5a48"/><path d="M7 7v11M17 7v11" stroke="#a08a68" stroke-width="1.6"/>',
+ pact:'<path d="M13 2l3 3-9 12-3-3z" fill="#d9472f"/><path d="M4 15l4 4-2 2-4-4z" fill="#5a3a20"/><path d="M14 6l1 1" stroke="#ff9a8a" stroke-width="1.4"/><path d="M18 13c2 3 3 4 3 5.5a3 3 0 0 1-6 0c0-1.5 1-2.5 3-5.5z" fill="#a01e2a"/>',
+ grimoire:'<rect x="4" y="3" width="16" height="18" rx="1" fill="#4a2a6a"/><rect x="5" y="4" width="2" height="16" fill="#2a1440"/><ellipse cx="13" cy="12" rx="5" ry="3" fill="#e8d8ff"/><circle cx="13" cy="12" r="1.9" fill="#b05cff"/>',
+ mirrorshard:'<path d="M8 2l10 4-3 16-9-6z" fill="#a8d8f0"/><path d="M8 2l3 9-5 5z" fill="#e8fbff"/><path d="M11 11l7-5" stroke="#5a8aa8" stroke-width="1.2"/>',
+ witchglass:'<rect x="4" y="2" width="16" height="3" fill="#3a2a4a"/><rect x="4" y="19" width="16" height="3" fill="#3a2a4a"/><path d="M6 5h12l-5 7 5 7H6l5-7z" fill="#e0d0ff"/><path d="M8 19h8l-4-6z" fill="#b05cff"/><path d="M9 7h6l-3 3z" fill="#b05cff"/>',
+ tome:'<rect x="3" y="5" width="18" height="15" fill="#6a2a2a"/><rect x="3" y="5" width="18" height="2" fill="#9a4a4a"/><path d="M3 12h18" stroke="#1a0e14" stroke-width="2.4"/><path d="M5 11l2 2 2-2 2 2 2-2 2 2 2-2 2 2" fill="none" stroke="#f4ecd8" stroke-width="1.4"/>',
+ glassheart:'<path d="M12 21L3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z" fill="#bfe8f8"/><path d="M12 8l-2 4 3 2-2 4" fill="none" stroke="#3a6a88" stroke-width="1.4"/><path d="M6 9a2 2 0 0 1 3-2" stroke="#ffffff" stroke-width="1.4" fill="none"/>',
+ purse:'<path d="M8 6h8l3 4c2 4 1 11-7 11S3 14 5 10z" fill="#3a2a4a"/><path d="M8 6l4-3 4 3" fill="#5a4a6a"/><circle cx="12" cy="14" r="3.2" fill="#e0d6be"/><circle cx="11" cy="14" r=".9" fill="#1a1a1a"/><circle cx="13" cy="14" r=".9" fill="#1a1a1a"/><circle cx="19" cy="5" r="2.2" fill="#f2c14e"/>',
+ thorncrown:'<path d="M3 16c3-3 15-3 18 0v3c-3-2-15-2-18 0z" fill="#5a3a20"/><path d="M5 15l-1-5 3 3 1-6 2 5 2-7 2 7 2-5 1 6 3-3-1 5" fill="none" stroke="#4aa03a" stroke-width="1.8"/><circle cx="12" cy="17.5" r="1.5" fill="#d9472f"/>',
  heart:'<path d="M12 22L2 11l5-8h10l5 8z" fill="#d94a6a"/><path d="M7 3l5 8 5-8M2 11h20M12 11v11" stroke="#ff9ab4" stroke-width="1.2" fill="none"/>'
 };
 const TYPEC={atk:'#ff5a3c',def:'#3aa8e8',bst:'#ffb21e',cur:'#b08ad0'};
@@ -923,7 +951,12 @@ const SPRITE_DEF={
  voidling:[18,14,({P,R,E,L,F})=>{
   E(9,8,8,5.5,'#6a3a9a');R(1,8,16,5,'#6a3a9a');R(1,11,16,2,'#4a2470');E(6,5,3,1.5,'#9a6ac8');
   E(9,7,2.6,2.6,'#f4ecd8');R(9,6,1,3,'#1a0a2a');P(8,6,'#ff4ae0');P(2,13,'#4a2470');P(15,13,'#4a2470')}]
-
+,
+ witch:[30,38,({P,R,E,L,F})=>{
+  F([[10,16],[20,16],[26,37],[4,37]],'#4a2a6a');F([[16,16],[20,16],[26,37],[18,37]],'#341a4e');for(let x=5;x<26;x+=4)P(x,37,null);L(10,18,6,36,'#6a3a8a');R(9,24,13,2,'#b05cff');
+  F([[9,11],[21,11],[23,23],[7,23]],'#2a1430');E(15,13,4.5,4.5,'#e8d0c0');P(13,13,'#b05cff');P(17,13,'#b05cff');L(12,11,13,11,'#2a1430');L(17,11,18,11,'#2a1430');L(14,16,16,16,'#a04a6a');
+  R(4,8,22,2,'#2a1430');R(4,8,22,1,'#4a2a5a');F([[9,8],[21,8],[18,3],[24,0],[14,2]],'#2a1430');R(10,6,11,2,'#b05cff');P(15,6,'#f2c14e');P(15,7,'#f2c14e');
+  L(10,19,6,22,'#4a2a6a');E(4,22,3.2,3.2,'#d090ff');P(3,21,'#ffffff');P(1,16,'#d090ff');P(8,17,'#f0d0ff');P(1,28,'#d090ff');P(27,12,'#d090ff')}]
 };
 const KNIGHT_GOLD={'#4c5164':'#c8962a','#6a7088':'#f2c14e','#383c4c':'#8a6418','#3e4354':'#d8a838','#5e6478':'#ffe08a','#2e3240':'#9a7420','#5e6480':'#e8b848','#4c5168':'#b8862a','#3a3e50':'#8a6418','#262833':'#5a3e10','#2a1430':'#2a1e5a','#1c0c22':'#1a1240','#ff3b3b':'#62e6ff','#a8343a':'#62e6ff'};
 const GOLEM_BRASS={'#4a4540':'#5a4020','#5a554e':'#7a5a2a','#7a746c':'#b08a3a','#9a948a':'#e0c070','#6a655e':'#8a6a30','#8a847a':'#c8a050','#55504a':'#6a4e24','#45403b':'#4a3418','#aaa498':'#f0d890','#ff8a1c':'#62e6ff','#ffd06a':'#d8fcff','#ff7a1c':'#3ab8e8','#2a2724':'#3a2a14'};
