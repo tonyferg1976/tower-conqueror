@@ -12,6 +12,8 @@ Open `index.html` in any modern browser. No build step or dependencies (fonts lo
 - **Map:** branching paths up each floor; you can only climb upward. A campfire row and a miniboss guard level 8, and a campfire sits before the boss.
 - **Coins:** you start with none. Each enemy killed drops 1 coin (elites 3, minibosses 6, bosses 10) and every won battle pays 1 more. Minibosses and elites also guarantee a relic.
 - **Bridges:** special links on each map. Green Wayfinder Bridges let your next move go to any room on the level above; blue Skybridges jump up two levels; gold Treasure Bridges hold 2 coins; red Crumbling Bridges cost 4 HP but upgrade a random card.
+- **Treasure Rooms:** 1–2 per floor behind padlocked paths. The padlock shows how many elites you must slay on that floor (1 below the miniboss, 2 above it). Inside: 4 coins and a choice of 3 relics.
+- **Catch your breath:** after every miniboss and boss you heal to full, or gain +3 max HP if you were already at full health.
 - **The Crossroads Witch:** 3–4 purple dotted paths on each floor's map summon her. She offers three of 13 double-edged relics (for example +3 damage on attack cards but −2 Block on defense cards, or +1 card drawn but −1 attack damage). Take one or refuse.
 - **Enemy abilities:** mimics copy your cards at reduced power, and other enemies steal coins, drain health, shatter Block, slow you (fewer plays next turn), summon allies, split, explode, rewind damage or shuffle Burn cards into your deck.
 - **Battles:** draw 5 cards a turn but only play a limited number (3 to start). Relics like the Tempo Gauntlet and Crown of Haste raise the limit. Fight up to three enemies at once; click one to target it.
