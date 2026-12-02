@@ -1,6 +1,6 @@
 # tower-conqueror
 
-**Hollow Spire** — a single-file browser roguelike card game. Climb a 15-floor tower, choosing your own path through battles, elites, mysteries, campfires and shops, and fight with a deck of attack, defense and boost cards.
+**Hollow Spire** — a single-file browser roguelike card game. Climb a three-floor tower (15 levels per floor), choosing your own path through battles, elites, mysteries, campfires and shops, and fight with a deck of attack, defense and boost cards.
 
 ## Play
 
@@ -8,8 +8,10 @@ Open `index.html` in any modern browser. No build step or dependencies (fonts lo
 
 ## How it works
 
-- **Map:** branching paths up the tower; you can only climb upward. The Spire Warden waits on floor 15.
-- **Zones:** The Flooded Undercroft (1–4), The Ossuary Halls (5–9), The Ember Forges (10–14), The Broken Crown (boss).
+- **Floors:** Floor 1 The Lower Spire (boss: the Spire Warden), Floor 2 The Frostbound Vaults (boss: the Hoarfrost Wyrm), Floor 3 The Astral Crown (boss: the Hollow King). Each floor has its own areas, enemies and map.
+- **Map:** branching paths up each floor; you can only climb upward. A campfire row and a miniboss guard level 8, and a campfire sits before the boss.
+- **Coins:** you start with none. Each enemy killed drops 1 coin (elites 3, minibosses 6, bosses 10) and every won battle pays 1 more. Minibosses and elites also guarantee a relic.
+- **Enemy abilities:** mimics copy your cards at reduced power, and other enemies steal coins, drain health, shatter Block, slow you (fewer plays next turn), summon allies, split, explode, rewind damage or shuffle Burn cards into your deck.
 - **Battles:** draw 5 cards a turn but only play a limited number (3 to start). Relics like the Tempo Gauntlet and Crown of Haste raise the limit. Fight up to three enemies at once; click one to target it.
 - **Rooms:** Elites drop relics, Mysteries hold events and tests (riddles, a rune memory trial), Campfires heal or upgrade, Shops sell cards, relics and card removal.
 - **Art:** hand-built pixel art. Every character is drawn pixel by pixel with crisp outlines, and battles take place in a pixel scene for each zone, with the fighters standing on the floor.
