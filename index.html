@@ -344,14 +344,19 @@ const RELICS={
  pact:{n:'Blood Pact Blade',w:1,c:'#d9472f',d:'Attack cards deal +3 damage, but defense cards give 2 less Block.'},
  mirrorshard:{n:"Witch's Mirror Shard",w:1,c:'#a8d8f0',d:'Defense cards give +3 Block, but attack cards deal 2 less damage.'},
  grimoire:{n:'Hollow Grimoire',w:1,c:'#b05cff',d:'Draw 1 extra card each turn, but attack cards deal 1 less damage.'},
- tome:{n:'Ravenous Tome',w:1,c:'#a84a4a',d:'Draw 2 extra cards each turn, but you get 1 fewer card play every turn.'},
+ tome:{n:'Ravenous Tome',w:1,c:'#a84a4a',d:'Draw 2 extra cards each turn, but every enemy hit deals 1 extra damage to you.'},
  witchglass:{n:'Stolen Moment',w:1,c:'#c070ff',d:'+1 card play every turn, but −8 max HP.'},
  glassheart:{n:'Glass Heart',w:1,c:'#bfe8f8',d:'+15 max HP, but every hit that gets past your Block deals 1 extra damage.'},
  purse:{n:'Cursed Coin Purse',w:1,c:'#8a6aa0',d:'Every enemy drops 1 extra coin, but enemies have 15% more HP.'},
- thorncrown:{n:'Thorned Crown',w:1,c:'#3a7a2a',d:'Start every battle with 2 Strength, but lose 3 HP as it begins.'}
+ thorncrown:{n:'Thorned Crown',w:1,c:'#3a7a2a',d:'Start every battle with 2 Strength, but lose 3 HP as it begins.'},
+ fang:{n:'Vampire Fang',w:1,c:'#f4ecd8',d:'Heal 1 HP whenever a card of yours deals damage, but you can no longer rest at campfires.'},
+ dice:{n:"Gambler's Bone Die",w:1,c:'#e8e0d0',d:'Win 2 extra coins from every battle, but everything in shops costs 2 more.'},
+ shackles:{n:'Iron Shackles',w:1,c:'#8a949a',d:'Start every battle with 12 Block, but draw 1 fewer card each turn.'},
+ mask:{n:'Berserker Mask',w:1,c:'#c83a2a',d:'Gain 1 Strength at the start of every turn, but lose 2 HP at the start of every turn.'},
+ hexward:{n:'Hex Ward',w:1,c:'#b05cff',d:'Every enemy starts each battle Weak for 2 turns, but you start Vulnerable for 2 turns.'}
 };
 const has=k=>G&&G.relics.includes(k)?1:0;
-const basePlays=()=>Math.max(1,3+has('gauntlet')+has('crown')+has('witchglass')-has('tome'));
+const basePlays=()=>Math.max(1,3+has('gauntlet')+has('crown')+has('witchglass'));
 const ATKMOD=()=>3*has('pact')-has('grimoire')-2*has('mirrorshard'),DEFMOD=()=>3*has('mirrorshard')-2*has('pact');
 const bm=v=>{const d=Math.max(0,v+DEFMOD());return d===v?v:`<b class="${d>v?'hi':'lo'}">${d}</b>`};
 
@@ -507,11 +512,11 @@ function mkFoe(k,fl,n,i){const f=FOES[k],a=G.act||0,big=f.boss||f.mini,eff=fl+8*
 function startCombat(keys,kind){const fl=G.pos?G.pos.f:0;
  C={kind,foes:keys.map((k,i)=>mkFoe(k,fl,keys.length,i)),tgt:0,draw:shuffle(G.deck.slice()),disc:[],hand:[],exh:[],plays:0,max:0,turn:0,played:0,busy:false,fx:[],sh:new Set(),log:[],fresh:[],coins:0,echo:null};
  P={blk:0,str:0,weak:0,vuln:0,thorns:0,frail:0};setE();music(kind==='boss'?'boss':kind==='battle'?'battle':'elite');
- if(has('whetstone'))P.str+=1;if(has('brooch'))P.thorns+=3;if(has('thorncrown')){P.str+=2;G.hp=Math.max(1,G.hp-3)}
+ if(has('whetstone'))P.str+=1;if(has('brooch'))P.thorns+=3;if(has('thorncrown')){P.str+=2;G.hp=Math.max(1,G.hp-3)}if(has('hexward')){C.foes.forEach(f=>f.weak+=2);P.vuln+=2;C.fresh.push('vuln')}
  const names=C.foes.map(f=>f.n);log(names.length>1?`${names.length} enemies close in: ${names.join(', ')}.`:`${names[0]} bars your way.`);startTurn()}
-function startTurn(){C.turn++;P.blk=0;if(C.turn===1&&has('ironring'))P.blk=8;C.max=Math.max(1,basePlays()+(C.turn===1&&has('hourglass')?2:0)-P.frail);if(P.frail)log(`Time drags around you: only ${C.max} play${C.max>1?'s':''} this turn.`);P.frail=0;C.plays=C.max;C.played=0;draw(5+has('satchel')+has('grimoire')+2*has('tome'));C.busy=false;renderBattle()}
+function startTurn(){C.turn++;P.blk=0;if(C.turn===1&&has('ironring'))P.blk=8;if(C.turn===1&&has('shackles'))P.blk+=12;if(has('mask')){P.str+=1;G.hp=Math.max(1,G.hp-2);C.fx.push({w:'h',t:'-2 · +1 Strength',c:'dmg'})}C.max=Math.max(1,basePlays()+(C.turn===1&&has('hourglass')?2:0)-P.frail);if(P.frail)log(`Time drags around you: only ${C.max} play${C.max>1?'s':''} this turn.`);P.frail=0;C.plays=C.max;C.played=0;draw(Math.max(1,5+has('satchel')+has('grimoire')+2*has('tome')-has('shackles')));C.busy=false;renderBattle()}
 function draw(n){for(let i=0;i<n;i++){if(!C.draw.length){if(!C.disc.length)return;C.draw=shuffle(C.disc);C.disc=[]}if(C.hand.length>=10)return;C.hand.push(C.draw.pop())}}
-function dealTo(f,base){let d=Math.max(0,base+P.str+(C.echo?ATKMOD():0));if(P.weak)d=Math.floor(d*.75);if(f.vuln)d=Math.floor(d*1.5);if(C.echo)C.echo.dmg+=d;const b=Math.min(f.blk,d);f.blk-=b;d-=b;f.hp=Math.max(0,f.hp-d);f.lost+=d;C.fx.push({w:f.id,t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add(f.id);sfx(d?'hit':'block');
+function dealTo(f,base){let d=Math.max(0,base+P.str+(C.echo?ATKMOD():0));if(P.weak)d=Math.floor(d*.75);if(f.vuln)d=Math.floor(d*1.5);if(C.echo)C.echo.dmg+=d;const b=Math.min(f.blk,d);f.blk-=b;d-=b;f.hp=Math.max(0,f.hp-d);f.lost+=d;if(d&&C.echo&&has('fang')&&G.hp<G.max)G.hp+=1;C.fx.push({w:f.id,t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add(f.id);sfx(d?'hit':'block');
  if(d&&f.enrage&&f.hp>0){f.str+=f.enrage;C.fx.push({w:f.id,t:'Enraged!',c:'info'})}
  if(f.thorns&&G.hp>0)hurt(f.thorns)}
 function hit(v){if(E&&E.hp>0)dealTo(E,v)}
@@ -522,7 +527,7 @@ function block(v){v=Math.max(0,v+DEFMOD());P.blk+=v;if(C&&C.echo)C.echo.blk+=v;s
 function heal(v){const h=Math.min(v,G.max-G.hp);G.hp+=h;sfx('heal');if(C){if(C.echo)C.echo.heal+=h;C.fx.push({w:'h',t:'+'+h+' HP',c:'heal'})}}
 function loseHp(v){sfx('hurt');G.hp=Math.max(0,G.hp-v);C.fx.push({w:'h',t:'-'+v,c:'dmg'});C.sh.add('h');feather()}
 function feather(){if(G.hp<=0&&has('feather')&&!G.feather){G.feather=true;G.hp=Math.round(G.max*.4);toast('The Phoenix Feather blazes and you rise again!')}}
-function eDmg(f,v){let d=Math.max(0,v+f.add+f.str);if(f.weak)d=Math.floor(d*.75);if(P.vuln)d=Math.floor(d*1.5);return d}
+function eDmg(f,v){let d=Math.max(0,v+f.add+f.str+has('tome'));if(f.weak)d=Math.floor(d*.75);if(P.vuln)d=Math.floor(d*1.5);return d}
 function hurt(d){const b=Math.min(P.blk,d);P.blk-=b;d-=b;if(d>0&&has('glassheart'))d+=1;G.hp=Math.max(0,G.hp-d);C.fx.push({w:'h',t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add('h');sfx(d?'hurt':'block');feather();return d}
 function spawn(k,prefer,fresh){const fl=G.pos?G.pos.f:0;let i=prefer>=0&&C.foes[prefer]&&C.foes[prefer].hp<=0?prefer:C.foes.findIndex(f=>f.hp<=0&&f.slain);if(i<0){if(C.foes.length>=3)return false;i=C.foes.length}const nf=mkFoe(k,fl,2,i);nf.i=0;nf.fresh=fresh?1:0;if(!fresh){nf.max=nf.hp=Math.max(4,Math.round(nf.hp*.6))}C.foes[i]=nf;return true}
 function reap(){for(const f of C.foes){if(f.hp>0||f.slain)continue;f.slain=1;G.kills++;
@@ -608,7 +613,7 @@ function renderBattle(){if(!C)return;renderBar();
 let AFTER=null;
 function winCombat(){C.busy=true;sfx('win');renderBattle();const kind=C.kind,got=C.coins;
  setTimeout(()=>{C=null;E=null;if(kind==='boss'&&G.act>=ACTS.length-1)return victory();ambient();
-  const bonus=1+has('coin');G.gold+=bonus;const lines=[`${ico('coin','#f2c14e')} +${got} coin${got===1?'':'s'} from fallen foes`,`${ico('coin','#f2c14e')} +${bonus} coin${bonus>1?'s':''} for winning the battle`];
+  const bonus=1+has('coin')+2*has('dice');G.gold+=bonus;const lines=[`${ico('coin','#f2c14e')} +${got} coin${got===1?'':'s'} from fallen foes`,`${ico('coin','#f2c14e')} +${bonus} coin${bonus>1?'s':''} for winning the battle`];
   if(has('herb')){const h=Math.min(6,G.max-G.hp);G.hp+=h;if(h)lines.push(`Healing Herb restores ${h} HP`)}
   if(kind!=='battle'){const r=randomRelic(true);if(r){gain(r);lines.push(`Relic claimed: ${relIco(r)} <b>${RELICS[r].n}</b> — ${RELICS[r].d}`)}else{G.gold+=4;lines.push('+4 coins (there are no relics left to find)')}}
   if(kind==='boss'){lines.push(`The stair to Floor ${G.act+2} lies open.`);return rewardScreen(`${ACTS[G.act].n} conquered`,lines,nextFloor)}
@@ -625,14 +630,15 @@ function victory(){endScreen('The spire is yours','The Hollow King comes apart l
 function scene(t,a,text,choices){SC={t,a};CH=choices;renderBar();SCR.innerHTML=`<section class="scene"><div>${art(a)}</div><div class="stext"><h2>${t}</h2>${text.startsWith('<')?text:`<p>${text}</p>`}<div class="choices">${choices.map((c,i)=>`<button class="choice" data-act="ch" data-v="${i}" ${c.dis?'disabled':''}><b>${c.l}</b>${c.s?`<span>${c.s}</span>`:''}</button>`).join('')}</div></div></section>`}
 const result=text=>scene(SC.t,SC.a,text,[{l:'Continue climbing',fn:showMap}]);
 function rest(){const h=Math.round(G.max*.3);scene('Campfire','rest','A dry landing, a few charred logs, and a draught from somewhere above that keeps the flame alive. You have time for one thing before the tower notices you have stopped.',[
- {l:'Rest',s:`Heal ${Math.min(h,G.max-G.hp)} HP`,fn:()=>{G.hp=Math.min(G.max,G.hp+h);result('You sleep in fits, one hand on your blade. It is enough.')}},
- {l:'Hone',s:'Upgrade a card',dis:!G.deck.some(canUp),fn:()=>openPicker('Upgrade a card',canUp,c=>{c.up=true;result(`You drill the motion until it is instinct. ${CARDS[c.k].n} is now ${CARDS[c.k].n}+.`)})}])}
+ {l:'Rest',s:has('fang')?'The Vampire Fang will not let you sleep':`Heal ${Math.min(h,G.max-G.hp)} HP`,dis:!!has('fang'),fn:()=>{G.hp=Math.min(G.max,G.hp+h);result('You sleep in fits, one hand on your blade. It is enough.')}},
+ {l:'Hone',s:'Upgrade a card',dis:!G.deck.some(canUp),fn:()=>openPicker('Upgrade a card',canUp,c=>{c.up=true;result(`You drill the motion until it is instinct. ${CARDS[c.k].n} is now ${CARDS[c.k].n}+.`)})},
+ {l:'Move on',s:'Leave the fire behind',fn:showMap}])}
 function shop(){const rs=shuffle(Object.keys(RELICS).filter(k=>!G.relics.includes(k)&&k!=='crown'&&k!=='gauntlet'&&!RELICS[k].w));if(!G.relics.includes('gauntlet'))rs.unshift('gauntlet');
- G.shop={cards:shuffle(POOL.slice()).slice(0,5).map(k=>({c:mk(k),p:3+R(3)+(CARDS[k].t==='bst'?1:0),sold:0})),relics:rs.slice(0,3).map(k=>({k,p:k==='gauntlet'?12:9+R(4),sold:0})),rm:0};renderShop()}
+ G.shop={cards:shuffle(POOL.slice()).slice(0,5).map(k=>({c:mk(k),p:3+R(3)+(CARDS[k].t==='bst'?1:0)+2*has('dice'),sold:0})),relics:rs.slice(0,3).map(k=>({k,p:(k==='gauntlet'?12:9+R(4))+2*has('dice'),sold:0})),rm:0,rmp:5+2*has('dice')};renderShop()}
 function renderShop(){renderBar();const S=G.shop;SCR.innerHTML=`<section class="panel"><div class="shophead">${art('shop')}<div><h2>The Climbers' Market</h2><p>Someone dragged an entire stall up these stairs, and has the scars to prove it. The merchant does not ask where your coins came from. You carry ${ico('coin','#f2c14e')} <b style="color:var(--gold)">${G.gold} coin${G.gold===1?'':'s'}</b>.</p></div></div>
  <h3>Cards</h3><div class="row">${S.cards.map((w,i)=>`<div class="ware">${cardHTML(w.c,'data-static tabindex="-1"')}<button class="btn price" data-act="bc" data-v="${i}" ${w.sold||G.gold<w.p?'disabled':''}>${w.sold?'Sold':w.p+' coins'}</button></div>`).join('')}</div>
  <h3>Relics</h3><div class="rlist">${S.relics.map((w,i)=>`<div class="rrow"><span class="rg">${relIco(w.k)}</span><div><b>${RELICS[w.k].n}</b><p>${RELICS[w.k].d}</p></div><button class="btn price" data-act="br" data-v="${i}" ${w.sold||G.gold<w.p?'disabled':''}>${w.sold?'Sold':w.p+' coins'}</button></div>`).join('')||'<p class="muted">The relic shelf is bare.</p>'}</div>
- <h3>Services</h3><div class="rrow"><span class="rg">${ico('book','#c3d0cc')}</span><div><b>Card removal</b><p>Strike one card from your deck for good.</p></div><button class="btn price" data-act="rm" ${S.rm||G.gold<5?'disabled':''}>${S.rm?'Used':'5 coins'}</button></div>
+ <h3>Services</h3><div class="rrow"><span class="rg">${ico('book','#c3d0cc')}</span><div><b>Card removal</b><p>Strike one card from your deck for good.</p></div><button class="btn price" data-act="rm" ${S.rm||G.gold<S.rmp?'disabled':''}>${S.rm?'Used':S.rmp+' coins'}</button></div>
  <div class="leave"><button class="btn ghost" data-act="tomap">Leave the market</button></div></section>`}
 
 /* ---------- mysteries ---------- */
@@ -760,6 +766,11 @@ const RELIC_ART={
  glassheart:'<path d="M12 21L3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z" fill="#bfe8f8"/><path d="M12 8l-2 4 3 2-2 4" fill="none" stroke="#3a6a88" stroke-width="1.4"/><path d="M6 9a2 2 0 0 1 3-2" stroke="#ffffff" stroke-width="1.4" fill="none"/>',
  purse:'<path d="M8 6h8l3 4c2 4 1 11-7 11S3 14 5 10z" fill="#3a2a4a"/><path d="M8 6l4-3 4 3" fill="#5a4a6a"/><circle cx="12" cy="14" r="3.2" fill="#e0d6be"/><circle cx="11" cy="14" r=".9" fill="#1a1a1a"/><circle cx="13" cy="14" r=".9" fill="#1a1a1a"/><circle cx="19" cy="5" r="2.2" fill="#f2c14e"/>',
  thorncrown:'<path d="M3 16c3-3 15-3 18 0v3c-3-2-15-2-18 0z" fill="#5a3a20"/><path d="M5 15l-1-5 3 3 1-6 2 5 2-7 2 7 2-5 1 6 3-3-1 5" fill="none" stroke="#4aa03a" stroke-width="1.8"/><circle cx="12" cy="17.5" r="1.5" fill="#d9472f"/>',
+ fang:'<path d="M6 3h12l-2 9-4 9-4-9z" fill="#f4ecd8"/><path d="M12 11v6" stroke="#c8bca0" stroke-width="1.4"/><path d="M16 13c1.5 2 2 3 2 4a2 2 0 0 1-4 0c0-1 .5-2 2-4z" fill="#d9472f"/>',
+ dice:'<rect x="3" y="3" width="18" height="18" rx="3" fill="#e8e0d0"/><circle cx="8" cy="8" r="1.8" fill="#6a2a8a"/><circle cx="16" cy="16" r="1.8" fill="#6a2a8a"/><circle cx="12" cy="12" r="1.9" fill="#d9472f"/><circle cx="16" cy="8" r="1.8" fill="#6a2a8a"/><circle cx="8" cy="16" r="1.8" fill="#6a2a8a"/>',
+ shackles:'<circle cx="8" cy="10" r="5" fill="none" stroke="#9aa4aa" stroke-width="3"/><circle cx="16" cy="14" r="5" fill="none" stroke="#6a747a" stroke-width="3"/><rect x="10" y="19" width="4" height="3" fill="#4a5054"/>',
+ mask:'<path d="M4 5h16v7c0 5-4 9-8 9s-8-4-8-9z" fill="#c83a2a"/><path d="M7 10l4 1-1 2-3-1zM17 10l-4 1 1 2 3-1z" fill="#1a0e14"/><path d="M9 17h6l-1 2h-4z" fill="#1a0e14"/><path d="M4 6L2 1l5 4M20 6l2-5-5 4" fill="#e8d8c0"/>',
+ hexward:'<circle cx="12" cy="12" r="9.5" fill="#2a1a3a"/><path d="M12 4l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 16.4 7 19.2l1.2-5.6L4 9.8l5.6-.6z" fill="none" stroke="#c070ff" stroke-width="1.5"/><circle cx="12" cy="12" r="2" fill="#e0c8ff"/>',
  heart:'<path d="M12 22L2 11l5-8h10l5 8z" fill="#d94a6a"/><path d="M7 3l5 8 5-8M2 11h20M12 11v11" stroke="#ff9ab4" stroke-width="1.2" fill="none"/>'
 };
 const TYPEC={atk:'#ff5a3c',def:'#3aa8e8',bst:'#ffb21e',cur:'#b08ad0'};
@@ -1086,7 +1097,7 @@ const ACT={
  pkx:closeModal,
  bc:v=>{const w=G.shop.cards[+v];if(w.sold||G.gold<w.p)return;G.gold-=w.p;w.sold=1;G.deck.push(w.c);sfx('coin');renderShop()},
  br:v=>{const w=G.shop.relics[+v];if(w.sold||G.gold<w.p)return;G.gold-=w.p;w.sold=1;gain(w.k);toast(`${RELICS[w.k].n}: ${RELICS[w.k].d}`);renderShop()},
- rm:()=>openPicker('Remove a card for 5 coins',()=>true,c=>{removeCard(c);sfx('coin');G.gold-=5;G.shop.rm=1;renderShop()}),
+ rm:()=>openPicker(`Remove a card for ${G.shop.rmp} coins`,()=>true,c=>{removeCard(c);sfx('coin');G.gold-=G.shop.rmp;G.shop.rm=1;renderShop()}),
  rune:v=>{if(!MEM)return;if(+v===MEM.seq[MEM.got]){MEM.got++;if(MEM.got===MEM.seq.length){MEM=null;testWin('The runes flare gold and a hidden drawer slides open.')}else memAsk()}else{MEM=null;testFail('The rune sears your palm.',7)}}
 };
 window.addEventListener('resize',()=>{if(C&&!C.busy&&C.wide!==(SCR.clientWidth>=620))renderBattle()});
