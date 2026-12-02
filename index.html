@@ -442,11 +442,20 @@ function help(){scene('How to play','myst',`<ul class="rules"><li><b>Climb.</b> 
 /* ---------- map ---------- */
 function genMap(){const F=14,CO=7,M=[];for(let f=0;f<F;f++)M.push(Array(CO).fill(null));
  const node=(f,c)=>M[f][c]||(M[f][c]={f,c,t:null,nx:[]});
- const st=shuffle([0,1,2,3,4,5,6]).slice(0,4);st.push(pick(st));
+ const st=shuffle([0,1,2,3,4,5,6]).slice(0,5);st.push(pick(st));
  for(const s of st){let c=s;for(let f=0;f<F-1;f++){const a=node(f,c);let n=Math.max(0,Math.min(CO-1,c+R(3)-1));if(n!==c&&M[f][n]&&M[f][n].nx.includes(c))n=c;node(f+1,n);if(!a.nx.includes(n))a.nx.push(n);c=n}}
- const roll=f=>{const w=[['battle',45],['myst',22],['elite',f>=4?14:0],['rest',f>=9&&f<12?9:0],['shop',f>=2?10:0]];let t=R(w.reduce((s,x)=>s+x[1],0));for(const[k,v]of w){if(t<v)return k;t-=v}return 'battle'};
+ /* extra links between neighbouring paths: every room tries to offer at least two ways up */
+ const cross=(f,c,c2)=>c2!==c&&M[f][c2]&&M[f][c2].nx.includes(c);
+ for(let f=0;f<F-1;f++)for(const a of M[f].slice()){if(!a)continue;
+  for(const d of shuffle([-1,1])){const c2=a.c+d;if(c2<0||c2>=CO||a.nx.includes(c2)||cross(f,a.c,c2))continue;
+   if(M[f+1][c2]){if(a.nx.length<2||Math.random()<.4)a.nx.push(c2);continue}
+   if(a.nx.length<2&&f+1<F-1&&f+1!==6&&f+1!==7){const opts=[c2,c2-1,c2+1].filter(c3=>c3>=0&&c3<CO&&M[f+2][c3]&&!cross(f+1,c2,c3));if(opts.length){const nn=node(f+1,c2);nn.nx.push(opts[0]);a.nx.push(c2)}}
+   else if(a.nx.length<2&&f+1===F-1){node(f+1,c2);a.nx.push(c2)}}}
+ const roll=f=>{const w=[['battle',46],['myst',22],['elite',f>=4?11:0],['rest',f>=9&&f<12?9:0],['shop',f>=2?10:0]];let t=R(w.reduce((s,x)=>s+x[1],0));for(const[k,v]of w){if(t<v)return k;t-=v}return 'battle'};
  const all=[];M.forEach((row,f)=>row.forEach(n=>{if(n){n.t=f===0?'battle':f===F-1||f===6?'rest':f===7?'mini':roll(f);all.push(n)}}));
- if(!all.some(n=>n.t==='shop')){const mid=all.filter(n=>n.f>=4&&n.f<=9);if(mid.length)pick(mid).t='shop'}
+ /* no elite straight after another elite, and never only elites ahead */
+ for(let f=0;f<F-1;f++)for(const a of M[f]){if(!a)continue;const kids=a.nx.map(c=>M[f+1][c]);if(a.t==='elite')kids.forEach(k=>{if(k.t==='elite')k.t=pick(['battle','myst'])});if(kids.length&&kids.every(k=>k.t==='elite'))pick(kids).t='battle'}
+ if(!all.some(n=>n.t==='shop')){const mid=all.filter(n=>n.f>=4&&n.f<=9&&n.t!=='mini'&&n.t!=='rest');if(mid.length)pick(mid).t='shop'}
  return M}
 const LBL={battle:'Battle',elite:'Elite',mini:'Miniboss',myst:'Mystery',rest:'Campfire',shop:'Shop',boss:'Boss'};
 const MW=700,MG=96,MT=150,MB=80,MH=MT+MB+14*MG;
