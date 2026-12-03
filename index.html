@@ -7,11 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link id="numfont" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap" rel="stylesheet">
-<script>
-/* numbers: Jersey 15 digits, enlarged to match, mixed into the Pixelify Sans text (letters are untouched) */
-(function(){var L=document.getElementById('numfont'),done=false;function go(){if(done)return;try{var rs=L.sheet.cssRules;for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type===5&&/U\+0000-00FF/i.test(r.style.getPropertyValue('unicode-range'))){done=true;var f=new FontFace('HSNum',r.style.getPropertyValue('src'),{unicodeRange:'U+0030-0039,U+002F,U+00D7,U+002B,U+002D,U+2212,U+0025',sizeAdjust:'120%'});f.load().then(function(ff){document.fonts.add(ff)}).catch(function(){});return}}}catch(e){}}if(L.sheet)go();L.addEventListener('load',go)})();
-</script>
 <style>
 /* VOICE: moody dungeon-crawler at night, tactile and game-like
    IDEA: a card table set inside a stone tower; the map is the tower itself
@@ -21,15 +16,15 @@
 :root{color-scheme:dark;--bg:#0d1d20;--stone:#17302f;--deep:#0b1719;--line:#2c5250;--ink:#f1ead8;--mute:#a7b8b3;--bone:#efe6d2;--atk:#d9472f;--def:#2f8fc2;--bst:#d9951f;--cur:#6d5a7a;--gold:#f2c14e}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d3d3b 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.5 'HSNum','Pixelify Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,h3{font-family:'HSNum','Pixelify Sans',sans-serif;font-weight:800;line-height:1.05;margin:0 0 .3em;text-wrap:balance}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d3d3b 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.5 'Pixelify Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:'Pixelify Sans',sans-serif;font-weight:800;line-height:1.05;margin:0 0 .3em;text-wrap:balance}
 h1{font-size:clamp(48px,8vw,76px);color:var(--gold)}h2{font-size:clamp(32px,4vw,42px)}h3{font-size:26px;margin-top:20px}
 p{margin:0 0 .6em}.muted{color:var(--mute)}
 button{font:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px max(4vw,12px);background:#0b1719ee;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
 .top[hidden]{display:none}
-.brand{font:800 24px 'HSNum','Pixelify Sans',sans-serif;color:var(--gold);margin-right:6px}
+.brand{font:800 24px 'Pixelify Sans',sans-serif;color:var(--gold);margin-right:6px}
 .stat{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--stone);border:1px solid var(--line);font-weight:800;font-size:15px;color:var(--ink);white-space:nowrap}
 .stat svg{width:18px;height:18px}.stat.hp svg{color:#ff6a4f}.stat.gold svg{color:var(--gold)}
 button.stat{cursor:pointer;min-height:36px}button.stat:hover{border-color:var(--gold)}
@@ -84,8 +79,8 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 .arena.elite{box-shadow:inset 0 0 0 2px #d9472f88,inset 0 0 60px #d9472f33}.arena.boss{box-shadow:inset 0 0 0 2px #f2c14e99,inset 0 0 80px #f2c14e33}
 .foe{position:relative;z-index:1;display:grid;justify-items:center;gap:6px;padding:6px}
 .sprite{width:100%;max-width:200px;height:auto;display:block}
-.nm{font:800 28px 'HSNum','Pixelify Sans',sans-serif;text-align:center}
-.tag{font:800 13px 'HSNum','Pixelify Sans',sans-serif;background:var(--atk);color:#fff;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.nm{font:800 28px 'Pixelify Sans',sans-serif;text-align:center}
+.tag{font:800 13px 'Pixelify Sans',sans-serif;background:var(--atk);color:#fff;padding:2px 8px;border-radius:999px;vertical-align:middle}
 .boss .tag{background:var(--gold);color:#1b1406}
 .intent{display:flex;align-items:center;gap:10px;min-height:42px;background:var(--deep);border:1px solid var(--line);padding:6px 14px;border-radius:999px}
 .intent:empty{visibility:hidden}
@@ -119,7 +114,7 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 .bctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px;flex-wrap:wrap}
 .pile{color:var(--mute);font-weight:800;white-space:nowrap}
 .log{color:var(--mute);text-align:center;min-height:1.5em;margin-top:10px}
-.float{position:fixed;z-index:30;pointer-events:none;font:800 30px 'HSNum','Pixelify Sans',sans-serif;transform:translate(-50%,0);animation:rise .95s ease-out forwards;text-shadow:0 2px 0 #000,0 0 8px #000}
+.float{position:fixed;z-index:30;pointer-events:none;font:800 30px 'Pixelify Sans',sans-serif;transform:translate(-50%,0);animation:rise .95s ease-out forwards;text-shadow:0 2px 0 #000,0 0 8px #000}
 .float.dmg{color:#ff6a4f}.float.blk{color:#7cc8ef}.float.heal{color:#8be08b}.float.psn{color:#b6ef5f}.float.info{color:var(--gold)}
 @keyframes rise{to{transform:translate(-50%,-64px);opacity:0}}
 .hit{animation:shake .35s}
@@ -169,9 +164,9 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 
 /* pixel-art skin */
 :root{--wood:#c8864a;--wood-d:#7a4a26;--wood-l:#ecb67c;--edge:#1a0e14}
-body,button,input{font-family:'HSNum','Pixelify Sans',system-ui,sans-serif}
-.float,.stat,.it,.pip,.bar span,.bar em,.lock text{font-family:'HSNum','Pixelify Sans',system-ui,sans-serif}
-h1,h2,h3,.brand,.nm,.tag{font-family:'HSNum','Pixelify Sans',system-ui,sans-serif;font-weight:700}
+body,button,input{font-family:'Pixelify Sans',system-ui,sans-serif}
+.float,.stat,.it,.pip,.bar span,.bar em,.lock text{font-family:'Pixelify Sans',system-ui,sans-serif}
+h1,h2,h3,.brand,.nm,.tag{font-family:'Pixelify Sans',system-ui,sans-serif;font-weight:700}
 h1{text-shadow:4px 4px 0 #6a3a10}
 img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
 .panel,.scene,.mpanel{border:3px solid var(--edge);border-radius:4px;background:#1d3634;box-shadow:inset 3px 3px 0 #ffffff14,inset -3px -3px 0 #0005,0 5px 0 #0007}
@@ -249,12 +244,25 @@ img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
 .gtile{flex:none;width:44px;height:44px;display:grid;place-items:center;background:#0d1f21;border:3px solid #36605d;border-radius:5px}.gtile .pi{width:28px;height:28px}
 .sw{flex:none;width:64px;height:44px;background:#16302f;border:3px solid var(--edge);border-radius:4px}
 .ln.lk{stroke:#8a949a;stroke-width:5;stroke-dasharray:3 4}.ln.lk.open{stroke:#f2c14e;stroke-dasharray:none;filter:drop-shadow(0 0 4px #c8962a)}
-.lock rect{fill:#3a3a44;stroke:#1a0e14;stroke-width:2.5}.lock path{stroke:#9aa4aa}.lock text{fill:#efe6d2;font:700 14px 'HSNum','Pixelify Sans',sans-serif}
+.lock rect{fill:#3a3a44;stroke:#1a0e14;stroke-width:2.5}.lock path{stroke:#9aa4aa}.lock text{fill:#efe6d2;font:700 14px 'Pixelify Sans',sans-serif}
 .lock.open rect{fill:#c8962a}.lock.open path{stroke:#f2c14e}.lock.open text{fill:#1b1406}
 .node.t-vault rect{stroke:#8a7a40}.node.go.t-vault rect{stroke:var(--gold)}
 .bl.b-lock{border-color:#9aa4aa;border-top-style:dotted}
 .card{height:auto;min-height:188px}.card .cn{padding-left:16px;padding-right:16px}
 @media(max-width:600px){.card{min-height:160px}.card .cn{padding-left:12px;padding-right:12px}}
+.num,.stat,.it,.bar span,.bar em,.float,.price,.pips,.tgt,.lock text,.who{font-variant-numeric:tabular-nums}
+/* legible pixel digits: medium weight keeps counters (0 6 8 9) open, a little tracking keeps digits apart */
+.num{font-weight:600;letter-spacing:.06em;font-size:1.1em}
+.stat{font-weight:600;letter-spacing:.05em;font-size:16px}
+.it{font-weight:600;letter-spacing:.05em}
+.bar span{font-weight:600;letter-spacing:.06em;font-size:15px;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+.bar em{font-weight:600;font-size:15px;letter-spacing:.03em;text-shadow:1px 1px 0 #0008}
+.unit .bar span{font-size:13px}.unit .bar em{font-size:13px}
+.float{font-weight:700;letter-spacing:.05em;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000}
+.price{font-weight:600;letter-spacing:.04em}
+.lock text{font-weight:600;letter-spacing:.04em}
+.card .cd b{font-weight:600}
+@media(max-width:620px){.unit .bar span{font-size:12px}.unit .bar em{font-size:12px}.stat{font-size:15px}}
 </style>
 </head>
 <body>
@@ -471,7 +479,7 @@ function randomRelic(pref){const av=Object.keys(RELICS).filter(k=>!G.relics.incl
 function gain(k){G.relics.push(k);sfx('relic');if(k==='heart'){G.max+=10;G.hp+=10}if(k==='glassheart'){G.max+=15;G.hp+=15}if(k==='witchglass'){G.max-=8;G.hp=Math.min(G.hp,G.max)}}
 function removeCard(c){G.deck=G.deck.filter(x=>x.u!==c.u)}
 const canUp=c=>!c.up&&CARDS[c.k].t!=='cur';
-function cardHTML(c,attrs){const d=CARDS[c.k],v=c.up?d.b:d.a;return `<button class="card ${d.t}${c.up?' up':''}" ${attrs||''}><span class="cn">${d.n}${c.up?'+':''}</span><span class="ci"><img src="${PIX['c'+c.k]||''}" alt=""></span><span class="ct">${TN[d.t]}${d.x?' · Exhaust':''}</span><span class="cd"><span>${d.d(v)}</span></span></button>`}
+function cardHTML(c,attrs){const d=CARDS[c.k],v=c.up?d.b:d.a;return `<button class="card ${d.t}${c.up?' up':''}" ${attrs||''}><span class="cn">${d.n}${c.up?'+':''}</span><span class="ci"><img src="${PIX['c'+c.k]||''}" alt=""></span><span class="ct">${TN[d.t]}${d.x?' · Exhaust':''}</span><span class="cd"><span>${String(d.d(v)).replace(/\d+/g,'<span class="num">$&</span>')}</span></span></button>`}
 function art(ic){if(ic==='witch')return `<div class="eart"><img class="ebg" src="${sceneURL(zoneOf(G&&G.pos?G.pos.f:0),120,80)}" alt=""><img class="esprite" src="${SPRITE.witch}" alt="The Crossroads Witch"></div>`;return `<div class="eart"><img class="ebg" src="${sceneURL(zoneOf(G&&G.pos?G.pos.f:0),120,80)}" alt=""><img class="eico" src="${PIX['i'+ic+'#ffd86a']||''}" alt=""></div>`}
 
 /* ---------- top bar ---------- */
