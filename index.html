@@ -6,7 +6,7 @@
 <title>Hollow Spire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: moody dungeon-crawler at night, tactile and game-like
    IDEA: a card table set inside a stone tower; the map is the tower itself
@@ -16,7 +16,7 @@
 :root{color-scheme:dark;--bg:#0d1d20;--stone:#17302f;--deep:#0b1719;--line:#2c5250;--ink:#f1ead8;--mute:#a7b8b3;--bone:#efe6d2;--atk:#d9472f;--def:#2f8fc2;--bst:#d9951f;--cur:#6d5a7a;--gold:#f2c14e}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d3d3b 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:600 17px/1.5 'Nunito',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d3d3b 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.5 'DotGothic16','Pixelify Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3{font-family:'Pixelify Sans',sans-serif;font-weight:800;line-height:1.05;margin:0 0 .3em;text-wrap:balance}
 h1{font-size:clamp(48px,8vw,76px);color:var(--gold)}h2{font-size:clamp(32px,4vw,42px)}h3{font-size:26px;margin-top:20px}
 p{margin:0 0 .6em}.muted{color:var(--mute)}
@@ -164,7 +164,7 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 
 /* pixel-art skin */
 :root{--wood:#c8864a;--wood-d:#7a4a26;--wood-l:#ecb67c;--edge:#1a0e14}
-body,button,input{font-family:'Nunito',system-ui,sans-serif}
+body,button,input{font-family:'DotGothic16','Pixelify Sans',system-ui,sans-serif}
 .float,.stat,.it,.pip,.bar span,.bar em,.lock text{font-family:'Pixelify Sans',system-ui,sans-serif}
 h1,h2,h3,.brand,.nm,.tag{font-family:'Pixelify Sans',system-ui,sans-serif;font-weight:700}
 h1{text-shadow:4px 4px 0 #6a3a10}
@@ -248,13 +248,11 @@ img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
 .lock.open rect{fill:#c8962a}.lock.open path{stroke:#f2c14e}.lock.open text{fill:#1b1406}
 .node.t-vault rect{stroke:#8a7a40}.node.go.t-vault rect{stroke:var(--gold)}
 .bl.b-lock{border-color:#9aa4aa;border-top-style:dotted}
-.card .cn{font-family:'Nunito',system-ui,sans-serif;font-weight:900;font-size:15px;letter-spacing:.01em}
-.card .cd{font-family:'Nunito',system-ui,sans-serif;font-weight:700;font-size:14.5px;line-height:1.3;color:#1a140c}
-.card .ct{font-family:'Nunito',system-ui,sans-serif;font-weight:800;font-size:13px}
-.choice,.choice span,.guide p,.rules,.spoils,.stext p,.log,.gi p{font-family:'Nunito',system-ui,sans-serif}
-.choice b{font-weight:800}
+.card .cn,.card .cd,.card .ct,.choice,.choice span,.guide p,.rules,.spoils,.stext p,.log,.gi p{font-family:'DotGothic16','Pixelify Sans',system-ui,sans-serif}
+.card .cd{color:#1a140c}
+body,.card .cn,.card .cd,.card .ct,.choice,.choice b,.rules,.guide p,.stext p{font-synthesis:none}
 .card{height:auto;min-height:188px}.card .cn{padding-left:16px;padding-right:16px}
-@media(max-width:600px){.card{min-height:160px}.card .cd{font-size:13.5px;line-height:1.25}.card .cn{font-size:14px;padding-left:12px;padding-right:12px}}
+@media(max-width:600px){.card{min-height:160px}.card .cn{padding-left:12px;padding-right:12px}}
 </style>
 </head>
 <body>
