@@ -6,7 +6,7 @@
 <title>Hollow Spire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: moody dungeon-crawler at night, tactile and game-like
    IDEA: a card table set inside a stone tower; the map is the tower itself
@@ -62,7 +62,7 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 .node.go.t-elite use,.node.cur.t-elite use{color:#ff8a6a}.node.go.t-boss use{color:var(--gold)}
 @keyframes pulse{50%{stroke-width:8;stroke-opacity:.55}}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;color:var(--mute);font-size:15px}
-.legend span{display:inline-flex;align-items:center;gap:6px}.legend svg{width:22px;height:22px;color:var(--ink)}
+.legend>span{display:inline-flex;align-items:center;gap:6px}.legend svg{width:22px;height:22px;color:var(--ink)}
 /* battle */
 .arena{position:relative;border-radius:18px;border:1px solid var(--line);padding:16px 14px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);align-items:end;gap:12px;overflow:hidden;background:#081315}
 .bgz{position:absolute;inset:0;width:100%;height:100%;z-index:0}
@@ -89,14 +89,14 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 .intent small{color:var(--mute);font-size:14px}
 .bar{position:relative;height:24px;width:100%;background:var(--deep);border-radius:999px;border:1px solid #000}
 .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(#ff6a4f,#b13a28);transition:width .3s}
-.bar span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:14px;text-shadow:0 1px 2px #000}
+.bar>span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:14px;text-shadow:0 1px 2px #000}
 .bar em{position:absolute;left:-16px;top:50%;transform:translateY(-50%);width:36px;height:38px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;color:#fff;background:var(--def);border:2px solid var(--deep);border-radius:12px 12px 50% 50%}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:28px}
 .chip{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--deep);border:1px solid var(--line);color:var(--ink);cursor:help}
 .chip.str{color:#ffb38a}.chip.weak{color:#c9a0ff}.chip.vuln{color:#ff8a8a}.chip.poison{color:#b6ef5f}.chip.thorns{color:#8fd0a0}
 .who{font-weight:800;color:var(--mute);font-size:15px}
 .plays{display:flex;align-items:center;gap:6px;font-weight:800;flex-wrap:wrap}
-.plays span{color:var(--mute);margin-right:4px}
+.plays>span{color:var(--mute);margin-right:4px}
 .pip{width:20px;height:20px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px #f2c14e99}
 .pip.off{background:var(--deep);box-shadow:none;border:2px solid #3b6461}
 .hand{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px;min-height:190px}
@@ -124,7 +124,7 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 .eart{width:100%;height:auto;display:block}
 .stext p{font-size:18px;max-width:36em}
 .choice{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:52px;padding:12px 16px;border-radius:12px;background:#0f2224;border:2px solid var(--line);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}
-.choice span{color:var(--mute);font-size:15px;font-weight:400;text-align:right}
+.choice>span{color:var(--mute);font-size:15px;font-weight:400;text-align:right}
 .choice:hover:not(:disabled){border-color:var(--gold)}.choice:disabled{opacity:.45;cursor:default}
 .rules{display:grid;gap:8px;padding-left:1.1em;margin:0}
 /* shop */
@@ -159,13 +159,13 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--deep);border:1px solid var(--gold);padding:12px 18px;border-radius:12px;max-width:min(520px,92vw);box-shadow:0 10px 30px #000a}
 #toast[hidden]{display:none}
 @media(max-width:700px){.title,.scene{grid-template-columns:1fr}.tart svg{max-height:44vh;margin:auto}.shophead{grid-template-columns:110px minmax(0,1fr)}}
-@media(max-width:600px){.arena{grid-template-columns:minmax(0,.85fr) minmax(0,2fr);gap:4px;padding:10px 6px 16px}.foes{gap:2px}.side,.foe{padding:2px}.nm,.side .nm{font-size:17px}.intent{padding:4px 8px;gap:4px}.intent small{display:none}.it{font-size:16px}.it svg{width:16px;height:16px}.bar em{width:28px;height:30px;font-size:13px;left:-10px}.card{width:106px;height:160px}.card .ci{height:34px}.ci svg{width:26px;height:26px}.card .cn{font-size:14px;padding:6px 4px}.card .cd{font-size:13px;padding:2px 6px 7px}.hand{gap:7px}.relics{margin-left:0}.choice{flex-direction:column;align-items:start}.choice span{text-align:left}}
+@media(max-width:600px){.arena{grid-template-columns:minmax(0,.85fr) minmax(0,2fr);gap:4px;padding:10px 6px 16px}.foes{gap:2px}.side,.foe{padding:2px}.nm,.side .nm{font-size:17px}.intent{padding:4px 8px;gap:4px}.intent small{display:none}.it{font-size:16px}.it svg{width:16px;height:16px}.bar em{width:28px;height:30px;font-size:13px;left:-10px}.card{width:106px;height:160px}.card .ci{height:34px}.ci svg{width:26px;height:26px}.card .cn{font-size:14px;padding:6px 4px}.card .cd{font-size:13px;padding:2px 6px 7px}.hand{gap:7px}.relics{margin-left:0}.choice{flex-direction:column;align-items:start}.choice>span{text-align:left}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.float{animation:fade 1s forwards!important}@keyframes fade{to{opacity:0}}}
 
 /* pixel-art skin */
 :root{--wood:#c8864a;--wood-d:#7a4a26;--wood-l:#ecb67c;--edge:#1a0e14}
 body,button,input{font-family:'Pixelify Sans',system-ui,sans-serif}
-.float,.stat,.it,.pip,.bar span,.bar em,.lock text{font-family:'Pixelify Sans',system-ui,sans-serif}
+.float,.stat,.it,.pip,.bar>span,.bar em,.lock text{font-family:'Pixelify Sans',system-ui,sans-serif}
 h1,h2,h3,.brand,.nm,.tag{font-family:'Pixelify Sans',system-ui,sans-serif;font-weight:700}
 h1{text-shadow:4px 4px 0 #6a3a10}
 img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
@@ -173,7 +173,7 @@ img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
 .arena,.mapwrap{border:3px solid var(--edge);border-radius:4px;box-shadow:0 5px 0 #0007}
 .choice,.rrow,.tog,.vol{border:3px solid var(--edge);border-radius:4px;background:#12292a;box-shadow:inset 2px 2px 0 #ffffff10,0 3px 0 #0006}
 .tray{border:3px solid var(--edge);border-radius:4px;background:var(--wood);box-shadow:inset 3px 3px 0 var(--wood-l),inset -3px -3px 0 var(--wood-d),0 4px 0 #0007}
-.tray .who,.tray .plays span{color:#3a1f0d}
+.tray .who,.tray .plays>span{color:#3a1f0d}
 .pip{border-radius:0;width:18px;height:18px;box-shadow:inset -3px -3px 0 #b07a10,0 0 0 2px var(--edge)}.pip.off{background:#5a3a20;border:0;box-shadow:inset 3px 3px 0 #0004,0 0 0 2px var(--edge)}
 .btn{border-radius:4px;border:3px solid var(--edge);box-shadow:inset -3px -4px 0 #b8861e,inset 3px 3px 0 #fff5,0 4px 0 #0008}
 .btn.ghost{background:#2a4644;box-shadow:inset -3px -3px 0 #0005,inset 3px 3px 0 #ffffff14,0 4px 0 #0007}
@@ -213,7 +213,7 @@ img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
 .utop{display:grid;justify-items:center;gap:3px;margin-bottom:4px}
 .uinfo{position:absolute;top:calc(100% + 6px);display:grid;justify-items:center;gap:3px;width:max-content}
 .unit .nm{font-size:15px;line-height:1;text-shadow:2px 2px 0 #000,-1px -1px 0 #000;white-space:nowrap}
-.unit .bar{width:96px;height:16px}.unit .bar span{font-size:12px}.unit .bar em{width:24px;height:24px;font-size:12px;left:-14px}
+.unit .bar{width:96px;height:16px}.unit .bar>span{font-size:12px}.unit .bar em{width:24px;height:24px;font-size:12px;left:-14px}
 .unit .chips{min-height:0;gap:3px}.unit .chip{font-size:12px;padding:1px 6px}
 .unit .intent{min-height:0;padding:3px 8px;gap:4px;background:#0b1719e6}.unit .intent small{display:none}.unit .it{font-size:16px}
 .tgt{font-size:12px;font-weight:800;color:#1b1406;background:var(--gold);padding:1px 6px;border:2px solid var(--edge);border-radius:3px}
@@ -223,7 +223,7 @@ img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
 .eart .ebg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .eart .eico{position:absolute;left:50%;top:52%;width:30%;transform:translate(-50%,-50%);image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0008)}
 .tart img{image-rendering:pixelated;border:3px solid var(--edge);border-radius:4px}
-@media(max-width:620px){.unit .nm{display:none}.unit .sel .nm,.unit.sel .nm{display:block}.unit .bar{width:62px;height:14px}.unit .bar span{font-size:11px}.unit .bar em{width:20px;height:20px;font-size:11px;left:-10px}.unit .it{font-size:13px}.unit .it .pi{width:14px;height:14px}.unit .intent{padding:2px 5px}.unit .chip{font-size:11px;padding:0 4px}.tag{display:none}}
+@media(max-width:620px){.unit .nm{display:none}.unit .sel .nm,.unit.sel .nm{display:block}.unit .bar{width:62px;height:14px}.unit .bar>span{font-size:11px}.unit .bar em{width:20px;height:20px;font-size:11px;left:-10px}.unit .it{font-size:13px}.unit .it .pi{width:14px;height:14px}.unit .intent{padding:2px 5px}.unit .chip{font-size:11px;padding:0 4px}.tag{display:none}}
 .itx{font-style:normal;font-size:12px;font-weight:700;color:#ffd06a}.chip.frail{color:#c9a0ff}.chip.enrage{color:#ff8a6a}.chip.mimicPct{color:#8ad8f0}
 .stage.mini{box-shadow:0 0 0 3px #d07aff,0 5px 0 #0007}
 .ln.w{stroke:#c070ff;stroke-width:7;stroke-dasharray:3 7;filter:drop-shadow(0 0 4px #b05cff)}.ln.w.v{stroke-dasharray:none}
@@ -250,19 +250,13 @@ img.sprite,.bgz,.eart,.tart img,.pi,.ci img{image-rendering:pixelated}
 .bl.b-lock{border-color:#9aa4aa;border-top-style:dotted}
 .card{height:auto;min-height:188px}.card .cn{padding-left:16px;padding-right:16px}
 @media(max-width:600px){.card{min-height:160px}.card .cn{padding-left:12px;padding-right:12px}}
-.num,.stat,.it,.bar span,.bar em,.float,.price,.pips,.tgt,.lock text,.who{font-variant-numeric:tabular-nums}
-/* legible pixel digits: medium weight keeps counters (0 6 8 9) open, a little tracking keeps digits apart */
-.num{font-weight:600;letter-spacing:.06em;font-size:1.1em}
-.stat{font-weight:600;letter-spacing:.05em;font-size:16px}
-.it{font-weight:600;letter-spacing:.05em}
-.bar span{font-weight:600;letter-spacing:.06em;font-size:15px;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
-.bar em{font-weight:600;font-size:15px;letter-spacing:.03em;text-shadow:1px 1px 0 #0008}
-.unit .bar span{font-size:13px}.unit .bar em{font-size:13px}
-.float{font-weight:700;letter-spacing:.05em;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000}
-.price{font-weight:600;letter-spacing:.04em}
-.lock text{font-weight:600;letter-spacing:.04em}
-.card .cd b{font-weight:600}
-@media(max-width:620px){.unit .bar span{font-size:12px}.unit .bar em{font-size:12px}.stat{font-size:15px}}
+/* readable numbers: digits are set in Jersey 15, letters stay Pixelify Sans; no letter merging (fi ligature read as "A") */
+body,button,input,svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
+span.num{color:inherit;font-family:'Jersey 15','Pixelify Sans',sans-serif;font-weight:400;font-size:1.22em;line-height:1;letter-spacing:.03em;font-synthesis:none}
+.lock text{font-family:'Jersey 15','Pixelify Sans',sans-serif;font-weight:400;font-size:19px}
+.bar>span{text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+.float{text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000}
+.bar>span{display:flex!important;align-items:center;justify-content:center;white-space:pre}
 </style>
 </head>
 <body>
@@ -479,7 +473,7 @@ function randomRelic(pref){const av=Object.keys(RELICS).filter(k=>!G.relics.incl
 function gain(k){G.relics.push(k);sfx('relic');if(k==='heart'){G.max+=10;G.hp+=10}if(k==='glassheart'){G.max+=15;G.hp+=15}if(k==='witchglass'){G.max-=8;G.hp=Math.min(G.hp,G.max)}}
 function removeCard(c){G.deck=G.deck.filter(x=>x.u!==c.u)}
 const canUp=c=>!c.up&&CARDS[c.k].t!=='cur';
-function cardHTML(c,attrs){const d=CARDS[c.k],v=c.up?d.b:d.a;return `<button class="card ${d.t}${c.up?' up':''}" ${attrs||''}><span class="cn">${d.n}${c.up?'+':''}</span><span class="ci"><img src="${PIX['c'+c.k]||''}" alt=""></span><span class="ct">${TN[d.t]}${d.x?' · Exhaust':''}</span><span class="cd"><span>${String(d.d(v)).replace(/\d+/g,'<span class="num">$&</span>')}</span></span></button>`}
+function cardHTML(c,attrs){const d=CARDS[c.k],v=c.up?d.b:d.a;return `<button class="card ${d.t}${c.up?' up':''}" ${attrs||''}><span class="cn">${d.n}${c.up?'+':''}</span><span class="ci"><img src="${PIX['c'+c.k]||''}" alt=""></span><span class="ct">${TN[d.t]}${d.x?' · Exhaust':''}</span><span class="cd"><span>${d.d(v)}</span></span></button>`}
 function art(ic){if(ic==='witch')return `<div class="eart"><img class="ebg" src="${sceneURL(zoneOf(G&&G.pos?G.pos.f:0),120,80)}" alt=""><img class="esprite" src="${SPRITE.witch}" alt="The Crossroads Witch"></div>`;return `<div class="eart"><img class="ebg" src="${sceneURL(zoneOf(G&&G.pos?G.pos.f:0),120,80)}" alt=""><img class="eico" src="${PIX['i'+ic+'#ffd86a']||''}" alt=""></div>`}
 
 /* ---------- top bar ---------- */
@@ -1186,6 +1180,10 @@ document.addEventListener('keydown',e=>{const open=!$('#modal').hidden;if(open&&
  const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('[data-act]:not(button)')){e.preventDefault();const f=ACT[t.dataset.act];if(f)f(t.dataset.v);return}
  if((e.key==='m'||e.key==='M')&&!(t.matches&&t.matches('input'))){toggleMusic();return}
  if(C&&!C.busy&&!open){if(/^[1-9]$/.test(e.key))playCard(+e.key-1);else if(e.key==='e'||e.key==='E')endTurn()}});
+{const RX=/\d[\d%/×]*/g;
+ const wrapNums=root=>{const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return p&&/\d/.test(n.nodeValue)&&!p.closest('.num,script,style,svg,textarea,input,option')?1:2}}),list=[];while(tw.nextNode())list.push(tw.currentNode);
+  for(const t of list){const s=t.nodeValue,fr=document.createDocumentFragment();let last=0;s.replace(RX,(m,k)=>{if(k>last)fr.appendChild(document.createTextNode(s.slice(last,k)));const sp=document.createElement('span');sp.className='num';sp.textContent=m;fr.appendChild(sp);last=k+m.length;return m});if(last<s.length)fr.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(fr,t)}};
+ const mo=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1)wrapNums(n);else if(n.nodeType===3&&n.parentElement)wrapNums(n.parentElement)}});mo.observe(document.body,{childList:true,subtree:true})}
 SCR.innerHTML='<p class="loading">Carving pixels…</p>';buildPixels().then(title,title);
 }
 
