@@ -565,7 +565,7 @@ function log(t){C.log.push(t)}
 const alive=()=>C.foes.filter(f=>f.hp>0);
 function setE(){if(!C.foes[C.tgt]||C.foes[C.tgt].hp<=0)C.tgt=C.foes.findIndex(f=>f.hp>0);E=C.foes[C.tgt]||null}
 const COIN={n:1,e:3,m:6,b:10};
-function mkFoe(k,fl,n,i){const f=FOES[k],a=G.act||0,big=f.boss||f.mini,eff=fl+8*a,sc=(big?1:1+eff*.06)*(1+.15*has('purse'))*(n>1&&!f.sm&&!big?.8:1)*(G.hard?1.2:1),hp=Math.round((f.hp[0]+R(f.hp[1]-f.hp[0]+1))*sc);
+function mkFoe(k,fl,n,i){const f=FOES[k],a=G.act||0,big=f.boss||f.mini,eff=fl+8*a,sc=(big?1+.12*a:(1+eff*.06)*(1+.12*a))*(1+.15*has('purse'))*(n>1&&!f.sm&&!big?.8:1)*(G.hard?1.2:1),hp=Math.round((f.hp[0]+R(f.hp[1]-f.hp[0]+1))*sc);
  return {k,n:f.n,hp,max:hp,blk:0,str:0,weak:0,vuln:0,poison:has('lantern')*4,add:(big?2*a:Math.floor(eff/3))+(G.hard?1:0),pat:f.p,i:(f.el||big||f.fix)?0:R(f.p.length),id:i,
   cls:f.boss?'b':f.mini?'m':f.el?'e':'n',mimic:f.mimic||0,mimicPct:f.mimic?Math.round(f.mimic*100):0,enrage:f.enrage||0,thorns:f.thorns||0,split:f.split||'',lost:0,stolen:0}}
 function startCombat(keys,kind){const fl=G.pos?G.pos.f:0;
@@ -586,7 +586,7 @@ function block(v){v=Math.max(0,v+DEFMOD());P.blk+=v;if(C&&C.echo)C.echo.blk+=v;s
 function heal(v){const h=Math.min(v,G.max-G.hp);G.hp+=h;sfx('heal');if(C){if(C.echo)C.echo.heal+=h;C.fx.push({w:'h',t:'+'+h+' HP',c:'heal'})}}
 function loseHp(v){sfx('hurt');G.hp=Math.max(0,G.hp-v);C.fx.push({w:'h',t:'-'+v,c:'dmg'});C.sh.add('h');feather()}
 function feather(){if(G.hp<=0&&has('feather')&&!G.feather){G.feather=true;G.hp=Math.round(G.max*.4);toast('The Phoenix Feather blazes and you rise again!')}}
-function eDmg(f,v){let d=Math.max(0,v+f.add+f.str+has('tome'));if(f.weak)d=Math.floor(d*.75);if(P.vuln)d=Math.floor(d*1.5);return d}
+function eDmg(f,v,x){const ad=x>1?Math.round(f.add/x):f.add;let d=Math.max(0,v+ad+f.str+has('tome'));if(f.weak)d=Math.floor(d*.75);if(P.vuln)d=Math.floor(d*1.5);return d}
 function hurt(d){const b=Math.min(P.blk,d);P.blk-=b;d-=b;if(d>0&&has('glassheart'))d+=1;G.hp=Math.max(0,G.hp-d);C.fx.push({w:'h',t:d?'-'+d:'Blocked',c:d?'dmg':'blk'});if(d)C.sh.add('h');sfx(d?'hurt':'block');feather();return d}
 function spawn(k,prefer,fresh){const fl=G.pos?G.pos.f:0;let i=prefer>=0&&C.foes[prefer]&&C.foes[prefer].hp<=0?prefer:C.foes.findIndex(f=>f.hp<=0&&f.slain);if(i<0){if(C.foes.length>=3)return false;i=C.foes.length}const nf=mkFoe(k,fl,2,i);nf.i=0;nf.fresh=fresh?1:0;if(!fresh){nf.max=nf.hp=Math.max(4,Math.round(nf.hp*.6))}C.foes[i]=nf;return true}
 function reap(){for(const f of C.foes){if(f.hp>0||f.slain)continue;f.slain=1;G.kills++;if(f.cls==='e')G.ek=(G.ek||0)+1;
@@ -618,7 +618,7 @@ function endTurn(){if(!C||C.busy)return;C.busy=true;
   C.fresh=[];renderBattle();setTimeout(()=>{if(C)startTurn()},500)},450)}
 function enemyAct(f){const it=f.pat[f.i%f.pat.length];f.i++;const N=f.n;
  if(it.t==='atk'||it.t==='ab'){if(it.strip&&P.blk){P.blk=0;C.fx.push({w:'h',t:'Block shattered!',c:'info'})}
-  const n=it.x||1;let tot=0,dr=0;for(let k=0;k<n;k++){if(G.hp<=0||f.hp<=0)break;const d=eDmg(f,it.v);tot+=d;const u=hurt(d);if(it.drain&&u){const h=Math.min(u,f.max-f.hp);f.hp+=h;dr+=h}if(P.thorns){f.hp=Math.max(0,f.hp-P.thorns);C.fx.push({w:f.id,t:'-'+P.thorns+' thorns',c:'dmg'})}}
+  const n=it.x||1;let tot=0,dr=0;for(let k=0;k<n;k++){if(G.hp<=0||f.hp<=0)break;const d=eDmg(f,it.v,n);tot+=d;const u=hurt(d);if(it.drain&&u){const h=Math.min(u,f.max-f.hp);f.hp+=h;dr+=h}if(P.thorns){f.hp=Math.max(0,f.hp-P.thorns);C.fx.push({w:f.id,t:'-'+P.thorns+' thorns',c:'dmg'})}}
   let s=`${N} hits for ${tot}`;if(it.t==='ab'){f.blk+=it.b+f.add;s+=' and raises its guard'}
   if(dr){C.fx.push({w:f.id,t:'+'+dr+' HP',c:'heal'});s+=`, draining ${dr} HP`}
   if(it.frail){P.frail+=it.frail;s+=' and slows you'}
@@ -638,7 +638,7 @@ function enemyAct(f){const it=f.pat[f.i%f.pat.length];f.i++;const N=f.n;
  C.disc.push(mk('doubt'));return `${N} plants a Doubt in your discard pile.`}
 function intentHTML(f){const it=f.pat[f.i%f.pat.length],sw=ico('sword','#ff7a5c'),sh=ico('shield','#7cc8ef'),ex=[];if(it.drain)ex.push('Drain');if(it.steal)ex.push('Steal');if(it.strip)ex.push('Shatter');if(it.frail)ex.push('Slow');
  const tg=ex.length?`<em class="itx">${ex.join(' · ')}</em>`:'';
- if(it.t==='atk')return `<span class="it a">${sw}${eDmg(f,it.v)}${it.x?'×'+it.x:''}</span>${tg}<small>Attacking</small>`;
+ if(it.t==='atk')return `<span class="it a">${sw}${eDmg(f,it.v,it.x)}${it.x?'×'+it.x:''}</span>${tg}<small>Attacking</small>`;
  if(it.t==='ab')return `<span class="it a">${sw}${eDmg(f,it.v)}</span><span class="it b">${sh}${it.b+f.add}</span>${tg}<small>Attack + defend</small>`;
  if(it.t==='blk')return `<span class="it b">${sh}${it.v+f.add}</span><small>Defending</small>`;
  if(it.t==='buf')return `<span class="it u">${ico('up','#ffb38a')}+${it.v}</span><small>Empowering</small>`;
