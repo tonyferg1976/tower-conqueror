@@ -491,6 +491,21 @@ function help(){renderBar();SCR.innerHTML=`<section class="panel"><div class="mh
 function helpModal(){$('#modal').innerHTML=`<div class="mpanel" role="dialog" aria-label="How to play"><div class="mhead"><h3>How to play</h3><button class="btn ghost" data-act="pkx">Close</button></div>${helpHTML()}</div>`;$('#modal').hidden=false}
 
 /* ---------- map ---------- */
+/* make every padlock achievable: some route to the treasure room must pass enough elites */
+function vaultFix(M,start,ek){const K=n=>n.f+','+n.c,at=(f,c)=>M[f]&&M[f][c];
+ const kids=n=>[...n.nx.map(c=>at(n.f+1,c)),...(n.sky||[]).map(c=>at(n.f+2,c))].filter(Boolean);
+ const pars=n=>{const r=[];for(const d of[1,2]){const row=M[n.f-d];if(!row)continue;for(const p of row)if(p&&(d===1?p.nx:(p.sky||[])).includes(n.c))r.push(p)}return r};
+ const dp=()=>{const B={},src=start?[start]:M[0].filter(Boolean);src.forEach(s=>B[K(s)]={n:ek+(!start&&s.t==='elite'?1:0),p:null});
+  for(let f=0;f<M.length;f++)for(const a of M[f]){if(!a||!B[K(a)]||(a.t==='vault'&&a!==start))continue;for(const k of kids(a)){const v=B[K(a)].n+(k.t==='elite'?1:0);if(!B[K(k)]||v>B[K(k)].n)B[K(k)]={n:v,p:a}}}return B};
+ const lo=start?start.f+1:3;
+ for(const v of M.flat().filter(n=>n&&n.t==='vault'&&(!start||n.f>start.f))){
+  for(let i=0;i<8;i++){const B=dp(),ps=pars(v).filter(p=>B[K(p)]);if(!ps.length)break;const bp=ps.reduce((a,b)=>B[K(b)].n>B[K(a)].n?b:a);if(B[K(bp)].n>=v.need)break;
+   const path=[];for(let c=bp;c;c=B[K(c)].p)path.push(c);
+   const cand=shuffle(path.filter(n=>n.f>=Math.max(3,lo)&&n.f<v.f&&n.f!==6&&n.f!==7&&(n.t==='battle'||n.t==='myst')&&!pars(n).some(p=>p.t==='elite')&&!kids(n).some(k=>k.t==='elite')));
+   if(!cand.length)break;cand[0].t='elite'}
+  const B=dp(),ps=pars(v).filter(p=>B[K(p)]),best=ps.length?Math.max(...ps.map(p=>B[K(p)].n)):-1;
+  if(best<0){if(!start){pars(v).forEach(p=>{p.nx=p.nx.filter(c=>c!==v.c)});M[v.f][v.c]=null}continue}
+  if(best<v.need){if(best>=1||start)v.need=Math.max(0,best);else{pars(v).forEach(p=>{p.nx=p.nx.filter(c=>c!==v.c)});M[v.f][v.c]=null}}}}
 function genMap(){const F=14,CO=7,M=[];for(let f=0;f<F;f++)M.push(Array(CO).fill(null));
  const node=(f,c)=>M[f][c]||(M[f][c]={f,c,t:null,nx:[]});
  const st=shuffle([0,1,2,3,4,5,6]).slice(0,5);st.push(pick(st));
@@ -512,8 +527,9 @@ function genMap(){const F=14,CO=7,M=[];for(let f=0;f<F;f++)M.push(Array(CO).fill
  shuffle(ed.filter(([a,c2])=>!(a.wx||[]).includes(c2))).slice(0,bt.length).forEach(([a,c2],i)=>{(a.bt=a.bt||{})[c2]=bt[i]});
  {let sk=0;const want=1+R(2);for(const a of shuffle(all.filter(n=>[1,2,3,8,9,10].includes(n.f)))){if(sk>=want)break;const o=[a.c-1,a.c,a.c+1].filter(c=>c>=0&&c<CO&&M[a.f+2][c]);if(!o.length)continue;(a.sky=a.sky||[]).push(pick(o));sk++}}
  /* locked treasure rooms: a side room whose path opens once enough elites have fallen on this floor */
- {let made=0;const want=1+R(2);for(const r of shuffle([3,4,5,9,10,11])){if(made>=want)break;for(const c of shuffle([0,1,2,3,4,5,6].filter(c=>!M[r][c]))){const par=[c-1,c,c+1].filter(p=>p>=0&&p<CO&&M[r-1][p]&&!cross(r-1,p,c)),kid=[c,c-1,c+1].filter(k=>k>=0&&k<CO&&M[r+1][k]&&!cross(r,c,k));if(!par.length||!kid.length)continue;const v=node(r,c);v.t='vault';v.need=r<7?1:2;v.nx.push(kid[0]);M[r-1][pick(par)].nx.push(c);made++;break}}}
+ {let made=0;const want=1+R(2);for(const r of shuffle([4,5,9,10,11])){if(made>=want)break;for(const c of shuffle([0,1,2,3,4,5,6].filter(c=>!M[r][c]))){const par=[c-1,c,c+1].filter(p=>p>=0&&p<CO&&M[r-1][p]&&M[r-1][p].t!=='vault'&&!cross(r-1,p,c)),kid=[c,c-1,c+1].filter(k=>k>=0&&k<CO&&M[r+1][k]&&M[r+1][k].t!=='vault'&&!cross(r,c,k));if(!par.length||!kid.length)continue;const v=node(r,c);v.t='vault';v.need=r<7?1:2;v.nx.push(kid[0]);M[r-1][pick(par)].nx.push(c);made++;break}}}
  if(!all.some(n=>n.t==='shop')){const mid=all.filter(n=>n.f>=4&&n.f<=9&&n.t!=='mini'&&n.t!=='rest');if(mid.length)pick(mid).t='shop'}
+ vaultFix(M,null,0);
  return M}
 const LBL={battle:'Battle',elite:'Elite',mini:'Miniboss',myst:'Mystery',rest:'Campfire',shop:'Shop',vault:'Treasure Room',boss:'Boss'};
 const MW=700,MG=96,MT=150,MB=80,MH=MT+MB+14*MG;
@@ -1129,7 +1145,7 @@ function newRun(hard){clearSave();G={hp:70,max:70,gold:0,act:0,ek:0,deck:[],reli
  for(let i=0;i<5;i++)G.deck.push(mk('strike'));for(let i=0;i<4;i++)G.deck.push(mk('guard'));G.deck.push(mk('rally'));G.map=genMap();showMap()}
 const ACT={
  pickdiff:pickDiff,title,help,helpm:helpModal,audio:audioPanel,
- cont:()=>{G=loadSave();if(G){G.act=G.act||0;showMap()}else title()},
+ cont:()=>{G=loadSave();if(G){G.act=G.act||0;if(!G.pos||G.pos.f<14)vaultFix(G.map,G.pos?G.map[G.pos.f][G.pos.c]:null,G.ek||0);showMap()}else title()},
  go:v=>{const[f,c]=v.split(',').map(Number);go(f,c)},
  play:v=>playCard(+v),end:endTurn,
  tgt:v=>{if(!C||!C.foes[+v]||C.foes[+v].hp<=0)return;C.tgt=+v;setE();renderBattle()},
